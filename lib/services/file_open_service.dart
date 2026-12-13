@@ -1,9 +1,15 @@
-import 'dart:io' show File, Platform;
+import 'dart:async';
+import 'dart:io' show File;
 
+import 'package:aqloss/l10n/l10n.dart';
+import 'package:aqloss/models/track.dart';
 import 'package:aqloss/plugins/plugin_io_service.dart';
+import 'package:aqloss/providers/player_provider.dart';
 import 'package:aqloss/providers/plugin_provider.dart';
 import 'package:aqloss/services/playlist_io_service.dart';
+import 'package:aqloss/src/rust/api.dart' as backend;
 import 'package:aqloss/util/logger.dart';
+import 'package:aqloss/util/track_info_mapper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,24 +24,14 @@ class FileOpenService {
   final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   _FileOpenCallback? onPlaylist;
 
+  final List<String> _pendingAudio = [];
+  Timer? _audioTimer;
+
   void init() {
     _channel.setMethodCallHandler(_handle);
-    _checkStartupArg();
+    // The GTK runner queues files until the Dart side can take them.
+    _channel.invokeMethod<void>('ready').catchError((_) {});
     Logger.debugFrontend('[file_open] channel ready');
-  }
-
-  void _checkStartupArg() {
-    if (!Platform.isLinux && !Platform.isWindows) return;
-    final args = Platform.executableArguments;
-    for (final arg in args) {
-      final lower = arg.toLowerCase();
-      if (lower.endsWith('.aqp') || lower.endsWith('.aqx')) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _handle(MethodCall('openFile', arg));
-        });
-        break;
-      }
-    }
   }
 
   Future<void> _handle(MethodCall call) async {
@@ -45,20 +41,65 @@ class FileOpenService {
 
     Logger.debugFrontend('[file_open] received: $path');
 
-    final ctx = navigatorKey.currentContext;
-    if (ctx == null) {
-      Logger.warnPlayerProvider('[file_open] no context - dropping: $path');
-      return;
-    }
-
     final ext = path.split('.').last.toLowerCase();
     switch (ext) {
       case 'aqp':
-        await _handlePlaylist(path, ctx);
       case 'aqx':
-        await _handlePlugin(path, ctx);
+        final ctx = navigatorKey.currentContext;
+        if (ctx == null) {
+          Logger.warnPlayerProvider('[file_open] no context - dropping: $path');
+          return;
+        }
+        if (ext == 'aqp') {
+          await _handlePlaylist(path, ctx);
+        } else {
+          await _handlePlugin(path, ctx);
+        }
       default:
-        Logger.warnPlayerProvider('[file_open] unknown extension: .$ext');
+        // Several files can arrive at once from the file manager or CLI.
+        _queueAudio(path);
+    }
+  }
+
+  void _queueAudio(String path) {
+    _pendingAudio.add(path);
+    _audioTimer?.cancel();
+    _audioTimer = Timer(const Duration(milliseconds: 200), _flushAudio);
+  }
+
+  Future<void> _flushAudio() async {
+    final paths = List<String>.from(_pendingAudio);
+    _pendingAudio.clear();
+    if (paths.isEmpty) return;
+
+    final ctx = navigatorKey.currentContext;
+    if (ctx == null) {
+      Logger.warnPlayerProvider('[file_open] no context - dropping: $paths');
+      return;
+    }
+    final container = ProviderScope.containerOf(ctx, listen: false);
+
+    final tracks = <Track>[];
+    for (final path in paths) {
+      try {
+        tracks.add(trackFromInfo(await backend.readMetadata(path: path)));
+      } catch (e) {
+        Logger.errorPlayerProvider('[file_open] cannot read $path: $e');
+      }
+    }
+
+    if (tracks.isEmpty) {
+      if (ctx.mounted) _showToast(ctx, tr('file_open.failed'));
+      return;
+    }
+
+    try {
+      await container
+          .read(playerProvider.notifier)
+          .loadWithQueue(tracks.first, tracks);
+    } catch (e) {
+      Logger.errorPlayerProvider('[file_open] playback failed: $e');
+      if (ctx.mounted) _showToast(ctx, tr('file_open.failed'));
     }
   }
 
@@ -91,6 +132,7 @@ class FileOpenService {
         if (result.success) {
           ProviderScope.containerOf(
             context,
+            listen: false,
           ).read(pluginProvider.notifier).refresh();
         }
         if (!result.cancelled) {

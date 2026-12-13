@@ -12,11 +12,11 @@ import 'package:aqloss/plugins/plugin_api.dart';
 import 'package:aqloss/plugins/plugin_registry.dart';
 import 'package:aqloss/services/ios_folder_access.dart';
 import 'package:aqloss/src/rust/api.dart' as backend;
-import 'package:aqloss/src/rust/lib.dart' show TrackInfo;
 import 'package:aqloss/util/library_filter.dart';
 import 'package:aqloss/util/library_sort.dart';
 import 'package:aqloss/util/logger.dart';
 import 'package:aqloss/util/missing_files.dart';
+import 'package:aqloss/util/track_info_mapper.dart';
 
 export 'package:aqloss/util/library_filter.dart'
     show BitDepthFilter, LibraryFilter;
@@ -490,23 +490,6 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
   }
 }
 
-Track _trackFromInfo(TrackInfo info) => Track(
-  path: info.path,
-  title: info.title,
-  artist: info.artist,
-  album: info.album,
-  albumArtist: info.albumArtist,
-  trackNumber: info.trackNumber?.toInt(),
-  durationSecs: info.durationSecs,
-  sampleRate: info.sampleRate,
-  bitDepth: info.bitDepth?.toInt(),
-  channels: info.channels,
-  format: info.format,
-  fileSizeBytes: info.fileSizeBytes.toInt(),
-  replayGainTrack: info.replayGainTrack,
-  replayGainAlbum: info.replayGainAlbum,
-);
-
 Future<List<Track>> _readTracks(List<String> paths) async {
   final tracks = <Track>[];
   for (var i = 0; i < paths.length; i += _kMetaConcurrency) {
@@ -516,7 +499,7 @@ Future<List<Track>> _readTracks(List<String> paths) async {
     final chunk = await Future.wait(
       paths.sublist(i, end).map((path) async {
         try {
-          return _trackFromInfo(await backend.readMetadata(path: path));
+          return trackFromInfo(await backend.readMetadata(path: path));
         } catch (_) {
           return null;
         }

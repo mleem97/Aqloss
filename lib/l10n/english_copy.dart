@@ -55,6 +55,7 @@ const kEnglishCopy = <String, String>{
   'library.scanning': 'Scanning…',
   'library.scanned': 'Scanned {count} tracks',
   'library.scan_failed': 'Library scan failed',
+  'file_open.failed': 'Could not open this file.',
   'library.unknown_artist': 'Unknown Artist',
   'library.unknown_album': 'Unknown Album',
   'albums.search': 'Search albums',

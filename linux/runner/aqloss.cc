@@ -23,6 +23,8 @@ struct _Aqloss
   gboolean native_chrome;
   gboolean chrome_flush;
   gboolean chrome_flush_known;
+  GPtrArray *pending_files;
+  gboolean file_open_ready;
 };
 
 G_DEFINE_TYPE(Aqloss, aqloss, GTK_TYPE_APPLICATION)
@@ -361,13 +363,54 @@ static gboolean on_sub_delete(GtkWidget *widget, GdkEvent *, gpointer)
   return TRUE;
 }
 
+static void flush_pending_files(Aqloss *self)
+{
+  if (!self->file_open_ready || !self->file_open_channel ||
+      !self->pending_files)
+    return;
+  for (guint i = 0; i < self->pending_files->len; i++)
+  {
+    const char *path = (const char *)g_ptr_array_index(self->pending_files, i);
+    g_autoptr(FlValue) arg = fl_value_new_string(path);
+    fl_method_channel_invoke_method(
+        self->file_open_channel, "openFile", arg, nullptr, nullptr, nullptr);
+  }
+  g_ptr_array_set_size(self->pending_files, 0);
+}
+
 static void send_file_to_flutter(Aqloss *self, const char *path)
 {
-  if (!self->file_open_channel || !path)
+  if (!path)
     return;
-  g_autoptr(FlValue) arg = fl_value_new_string(path);
-  fl_method_channel_invoke_method(
-      self->file_open_channel, "openFile", arg, nullptr, nullptr, nullptr);
+  if (self->file_open_ready && self->file_open_channel)
+  {
+    g_autoptr(FlValue) arg = fl_value_new_string(path);
+    fl_method_channel_invoke_method(
+        self->file_open_channel, "openFile", arg, nullptr, nullptr, nullptr);
+    return;
+  }
+  // The engine can be started with a file before the Dart handler exists.
+  if (!self->pending_files)
+    self->pending_files = g_ptr_array_new_with_free_func(g_free);
+  g_ptr_array_add(self->pending_files, g_strdup(path));
+}
+
+static void file_open_method_call(FlMethodChannel *, FlMethodCall *call,
+                                  gpointer ud)
+{
+  Aqloss *self = AQLOSS_APP(ud);
+  g_autoptr(FlMethodResponse) resp = nullptr;
+  if (strcmp(fl_method_call_get_name(call), "ready") == 0)
+  {
+    self->file_open_ready = TRUE;
+    g_autoptr(FlMethodResponse) ok =
+        FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+    fl_method_call_respond(call, ok, nullptr);
+    flush_pending_files(self);
+    return;
+  }
+  resp = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  fl_method_call_respond(call, resp, nullptr);
 }
 
 struct EngineBoot
@@ -429,6 +472,8 @@ static void start_engine(Aqloss *self, GtkWindow *window, GtkWidget *placeholder
         fl_plugin_registrar_get_messenger(reg),
         "xyz.nokarin.aqloss/file_open",
         FL_METHOD_CODEC(codec));
+    fl_method_channel_set_method_call_handler(
+        self->file_open_channel, file_open_method_call, self, nullptr);
   }
 
   {
@@ -532,13 +577,28 @@ static void aqloss_open(GApplication *application,
 
 static void aqloss_activate(GApplication *application)
 {
-  apply_hw_accel_pref();
   Aqloss *self = AQLOSS_APP(application);
+  // A file opened while the app runs must reuse the window, not spawn one.
+  if (self->window)
+  {
+    gtk_widget_show(GTK_WIDGET(self->window));
+    gtk_window_present(self->window);
+    return;
+  }
+  apply_hw_accel_pref();
   g_message("aqloss: activate begin");
   GtkWindow *window = GTK_WINDOW(
       gtk_application_window_new(GTK_APPLICATION(application)));
 
   self->window = window;
+  g_signal_connect(window, "destroy",
+                   G_CALLBACK(+[](GtkWidget *, gpointer ud)
+                              {
+                                auto *s = AQLOSS_APP(ud);
+                                s->window = nullptr;
+                                s->view = nullptr;
+                              }),
+                   self);
   self->native_chrome = read_native_chrome_pref();
   gtk_window_set_decorated(window, self->native_chrome);
   gtk_window_set_title(window, "Aqloss");
@@ -574,7 +634,8 @@ static gboolean aqloss_local_command_line(GApplication *application,
                                           gchar ***arguments, int *exit_status)
 {
   Aqloss *self = AQLOSS_APP(application);
-  self->dart_entrypoint_arguments = g_strdupv(*arguments + 1);
+  gchar **args = *arguments;
+  self->dart_entrypoint_arguments = g_strdupv(args + 1);
   g_autoptr(GError) error = nullptr;
   if (!g_application_register(application, nullptr, &error))
   {
@@ -582,7 +643,25 @@ static gboolean aqloss_local_command_line(GApplication *application,
     *exit_status = 1;
     return TRUE;
   }
-  g_application_activate(application);
+
+  g_autoptr(GPtrArray) files = g_ptr_array_new_with_free_func(g_object_unref);
+  gboolean after_separator = FALSE;
+  for (gint i = 1; args[i] != nullptr; i++)
+  {
+    if (!after_separator && g_strcmp0(args[i], "--") == 0)
+    {
+      after_separator = TRUE;
+      continue;
+    }
+    if (!after_separator && args[i][0] == '-')
+      continue;
+    g_ptr_array_add(files, g_file_new_for_commandline_arg(args[i]));
+  }
+
+  if (files->len > 0)
+    g_application_open(application, (GFile **)files->pdata, files->len, "");
+  else
+    g_application_activate(application);
   *exit_status = 0;
   return TRUE;
 }
@@ -593,6 +672,7 @@ static void aqloss_dispose(GObject *obj)
 {
   Aqloss *self = AQLOSS_APP(obj);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_pointer(&self->pending_files, g_ptr_array_unref);
   g_clear_object(&self->file_open_channel);
   g_clear_object(&self->chrome_channel);
   self->view = nullptr;

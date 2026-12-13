@@ -59,6 +59,7 @@
   "library.scanning": "Memindai…",
   "library.scanned": "{count} lagu dipindai",
   "library.scan_failed": "Pemindaian pustaka gagal",
+  "file_open.failed": "Tidak dapat membuka berkas ini.",
   "library.unknown_artist": "Artis Tidak Dikenal",
   "library.unknown_album": "Album Tidak Dikenal",
 

@@ -57,6 +57,7 @@
   "library.scanning": "Scansione in corso…",
   "library.scanned": "Scansionati {count} brani",
   "library.scan_failed": "Scansione libreria fallita",
+  "file_open.failed": "Impossibile aprire questo file.",
   "library.unknown_artist": "Artista sconosciuto",
   "library.unknown_album": "Album sconosciuto",
 
