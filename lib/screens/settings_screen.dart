@@ -1533,12 +1533,17 @@ class _DisplayPane extends ConsumerWidget {
             ),
             if (Platform.isLinux) ...[
               _Div(),
-              _ToggleRow(
+              _PickerRow(
                 icon: Icons.web_asset_outlined,
-                title: tr('display.title_bar'),
-                subtitle: tr('display.title_bar_sub'),
-                value: s.showTitleBar,
-                onChanged: (_) => n.toggleShowTitleBar(),
+                title: tr('display.window_chrome'),
+                subtitle: tr('display.window_chrome_sub'),
+                options: [
+                  tr('display.window_chrome_native'),
+                  tr('display.window_chrome_custom'),
+                ],
+                selected: s.windowChrome.index,
+                onChanged: (i) =>
+                    n.setWindowChrome(WindowChrome.values[i]),
               ),
             ],
             if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) ...[

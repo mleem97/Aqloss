@@ -18,6 +18,9 @@ struct _Aqloss
   char **dart_entrypoint_arguments;
   FlMethodChannel *file_open_channel;
   FlMethodChannel *chrome_channel;
+  GtkWindow *window;
+  FlView *view;
+  gboolean native_chrome;
   gboolean chrome_flush;
   gboolean chrome_flush_known;
 };
@@ -96,6 +99,22 @@ static void apply_hw_accel_pref(void)
   g_free(path);
 }
 
+static gboolean read_native_chrome_pref(void)
+{
+  // Written by the Flutter side (settings) so the window can be created with
+  // the right decorations before the engine is up.
+  gchar *path = g_build_filename(g_get_user_data_dir(), APPLICATION_ID,
+                                 "window_chrome", nullptr);
+  gchar *contents = nullptr;
+  gsize len = 0;
+  gboolean native = FALSE;
+  if (g_file_get_contents(path, &contents, &len, nullptr) && len > 0)
+    native = g_str_has_prefix(contents, "native");
+  g_free(contents);
+  g_free(path);
+  return native;
+}
+
 static gboolean window_is_flush(GtkWindow *win)
 {
   GdkWindow *gdk_win = gtk_widget_get_window(GTK_WIDGET(win));
@@ -170,6 +189,8 @@ static gboolean on_window_state(GtkWidget *widget, GdkEventWindowState *,
   return FALSE;
 }
 
+static void set_transparent(GtkWindow *win, FlView *fl_view);
+
 static void chrome_method_call(FlMethodChannel *, FlMethodCall *call,
                                gpointer ud)
 {
@@ -179,6 +200,27 @@ static void chrome_method_call(FlMethodChannel *, FlMethodCall *call,
   {
     resp = FL_METHOD_RESPONSE(
         fl_method_success_response_new(fl_value_new_bool(self->chrome_flush)));
+  }
+  else if (strcmp(fl_method_call_get_name(call), "setDecorated") == 0)
+  {
+    FlValue *args = fl_method_call_get_args(call);
+    gboolean decorated =
+        fl_value_get_type(args) == FL_VALUE_TYPE_BOOL && fl_value_get_bool(args);
+    self->native_chrome = decorated;
+    if (self->window)
+    {
+      gtk_window_set_decorated(self->window, decorated);
+      if (!decorated && self->view)
+        set_transparent(self->window, self->view);
+      gtk_widget_queue_draw(GTK_WIDGET(self->window));
+    }
+    resp = FL_METHOD_RESPONSE(
+        fl_method_success_response_new(fl_value_new_bool(decorated)));
+  }
+  else if (strcmp(fl_method_call_get_name(call), "getDecorated") == 0)
+  {
+    resp = FL_METHOD_RESPONSE(
+        fl_method_success_response_new(fl_value_new_bool(self->native_chrome)));
   }
   else
   {
@@ -364,8 +406,10 @@ static void start_engine(Aqloss *self, GtkWindow *window, GtkWidget *placeholder
 #endif
 
   FlView *view = fl_view_new(project);
+  self->view = view;
   g_message("aqloss: flutter view created");
-  set_transparent(window, view);
+  if (!self->native_chrome)
+    set_transparent(window, view);
 
   if (placeholder)
     gtk_widget_destroy(placeholder);
@@ -494,15 +538,21 @@ static void aqloss_activate(GApplication *application)
   GtkWindow *window = GTK_WINDOW(
       gtk_application_window_new(GTK_APPLICATION(application)));
 
-  gtk_window_set_decorated(window, FALSE);
+  self->window = window;
+  self->native_chrome = read_native_chrome_pref();
+  gtk_window_set_decorated(window, self->native_chrome);
+  gtk_window_set_title(window, "Aqloss");
   gtk_window_set_default_size(window, 1280, 720);
   gtk_window_set_default_icon_name(APPLICATION_ID);
   gtk_window_set_icon_name(window, APPLICATION_ID);
 
-  GdkScreen *screen = gtk_window_get_screen(window);
-  GdkVisual *visual = gdk_screen_get_rgba_visual(screen);
-  if (visual && gdk_screen_is_composited(screen))
-    gtk_widget_set_visual(GTK_WIDGET(window), visual);
+  if (!self->native_chrome)
+  {
+    GdkScreen *screen = gtk_window_get_screen(window);
+    GdkVisual *visual = gdk_screen_get_rgba_visual(screen);
+    if (visual && gdk_screen_is_composited(screen))
+      gtk_widget_set_visual(GTK_WIDGET(window), visual);
+  }
 
   GtkWidget *placeholder = gtk_drawing_area_new();
   g_signal_connect(placeholder, "draw", G_CALLBACK(draw_placeholder), nullptr);
@@ -545,6 +595,8 @@ static void aqloss_dispose(GObject *obj)
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   g_clear_object(&self->file_open_channel);
   g_clear_object(&self->chrome_channel);
+  self->view = nullptr;
+  self->window = nullptr;
   G_OBJECT_CLASS(aqloss_parent_class)->dispose(obj);
 }
 

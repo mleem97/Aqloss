@@ -24,6 +24,7 @@ class CustomTitleBar extends StatelessWidget {
                   : Colors.white);
         return GestureDetector(
           onPanStart: (_) => windowManager.startDragging(),
+          onSecondaryTap: windowManager.popUpWindowMenu,
           onDoubleTap: () async {
             if (await windowManager.isMaximized()) {
               windowManager.unmaximize();

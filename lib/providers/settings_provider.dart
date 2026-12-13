@@ -85,6 +85,12 @@ enum ThemeMode { dark, light, system }
 
 enum AppStyle { legacy, islands }
 
+/// How the main window is framed on Linux desktops.
+///
+/// [native] lets KDE/GNOME draw the title bar and borders, [custom] uses the
+/// in-app title bar over a frameless window.
+enum WindowChrome { native, custom }
+
 enum AccentMode { off, auto, custom }
 
 enum LibraryViewMode { detail, grid }
@@ -136,11 +142,23 @@ const _kMaterialYou = 'aqloss_material_you';
 const _kHwAccel = 'aqloss_hw_accel';
 const _kCloseToTray = 'aqloss_close_to_tray';
 const _kReduceMotion = 'aqloss_reduce_motion';
-const _kShowTitleBar = 'aqloss_show_titlebar';
+const _kShowTitleBar = 'aqloss_show_titlebar'; // legacy, migrated to _kWindowChrome
+const _kWindowChrome = 'aqloss_window_chrome';
 const _kLanguage = 'aqloss_language';
 
-bool showInAppTitleBar({required bool linux, required bool showTitleBar}) =>
-    !linux || showTitleBar;
+bool showInAppTitleBar({required bool linux, required WindowChrome chrome}) =>
+    !linux || chrome == WindowChrome.custom;
+
+WindowChrome storedWindowChrome(SharedPreferences p) {
+  final stored = p.getInt(_kWindowChrome);
+  if (stored != null) {
+    return WindowChrome.values[stored.clamp(0, WindowChrome.values.length - 1)];
+  }
+  // Older builds only had a "show title bar" switch: off meant a frameless
+  // window with no chrome at all, which is exactly what native chrome fixes.
+  if (p.getBool(_kShowTitleBar) == false) return WindowChrome.native;
+  return WindowChrome.custom;
+}
 
 class SettingsState {
   final AudioOutputMode outputMode;
@@ -185,7 +203,7 @@ class SettingsState {
   final bool hardwareAcceleration;
   final bool closeToTray;
   final bool reduceMotion;
-  final bool showTitleBar;
+  final WindowChrome windowChrome;
   final String language;
   final bool loaded;
 
@@ -232,7 +250,7 @@ class SettingsState {
     this.hardwareAcceleration = true,
     this.closeToTray = true,
     this.reduceMotion = false,
-    this.showTitleBar = true,
+    this.windowChrome = WindowChrome.custom,
     this.language = '',
     this.loaded = false,
   });
@@ -318,7 +336,7 @@ class SettingsState {
     bool? hardwareAcceleration,
     bool? closeToTray,
     bool? reduceMotion,
-    bool? showTitleBar,
+    WindowChrome? windowChrome,
     String? language,
     bool? loaded,
   }) => SettingsState(
@@ -373,7 +391,7 @@ class SettingsState {
     hardwareAcceleration: hardwareAcceleration ?? this.hardwareAcceleration,
     closeToTray: closeToTray ?? this.closeToTray,
     reduceMotion: reduceMotion ?? this.reduceMotion,
-    showTitleBar: showTitleBar ?? this.showTitleBar,
+    windowChrome: windowChrome ?? this.windowChrome,
     language: language ?? this.language,
     loaded: loaded ?? this.loaded,
   );
@@ -455,7 +473,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       hardwareAcceleration: p.getBool(_kHwAccel) ?? true,
       closeToTray: p.getBool(_kCloseToTray) ?? true,
       reduceMotion: p.getBool(_kReduceMotion) ?? false,
-      showTitleBar: p.getBool(_kShowTitleBar) ?? true,
+      windowChrome: storedWindowChrome(p),
       language: p.getString(_kLanguage) ?? '',
       loaded: true,
     );
@@ -525,7 +543,8 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       p.setBool(_kHwAccel, state.hardwareAcceleration),
       p.setBool(_kCloseToTray, state.closeToTray),
       p.setBool(_kReduceMotion, state.reduceMotion),
-      p.setBool(_kShowTitleBar, state.showTitleBar),
+      p.setInt(_kWindowChrome, state.windowChrome.index),
+      p.remove(_kShowTitleBar),
       p.setString(_kLanguage, state.language),
     ]);
   }
@@ -839,8 +858,8 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
     _save();
   }
 
-  void toggleShowTitleBar() {
-    state = state.copyWith(showTitleBar: !state.showTitleBar);
+  void setWindowChrome(WindowChrome chrome) {
+    state = state.copyWith(windowChrome: chrome);
     _save();
   }
 

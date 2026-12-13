@@ -43,7 +43,7 @@ void main() {
       hardwareAcceleration: false,
       closeToTray: false,
       reduceMotion: true,
-      showTitleBar: false,
+      windowChrome: WindowChrome.native,
       language: 'de',
       loaded: true,
     );
@@ -82,7 +82,7 @@ void main() {
     expect(restored.hardwareAcceleration, isFalse);
     expect(restored.closeToTray, isFalse);
     expect(restored.reduceMotion, isTrue);
-    expect(restored.showTitleBar, isFalse);
+    expect(restored.windowChrome, WindowChrome.native);
     expect(restored.language, 'de');
     expect(restored.playbackSpeed, 1.25);
     expect(restored.uiFramework, UiFramework.material3);
@@ -124,6 +124,6 @@ void main() {
     expect(restored.eqGains.first, 12.0);
     expect(restored.eqGains[1], -12.0);
     expect(restored.closeToTray, isTrue);
-    expect(restored.showTitleBar, isTrue);
+    expect(restored.windowChrome, WindowChrome.custom);
   });
 }

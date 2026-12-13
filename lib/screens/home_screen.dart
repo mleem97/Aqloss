@@ -308,7 +308,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
               if (_isDesktop &&
                   showInAppTitleBar(
                     linux: Platform.isLinux,
-                    showTitleBar: settings.showTitleBar,
+                    chrome: settings.windowChrome,
                   ))
                 CustomTitleBar(isMaximized: _isMaximized),
               Expanded(

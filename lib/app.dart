@@ -21,6 +21,7 @@ import 'package:aqloss/providers/player_provider.dart';
 import 'package:aqloss/providers/window_chrome_provider.dart';
 import 'package:aqloss/widgets/settings_watcher.dart';
 import 'package:aqloss/widgets/mini_player_window.dart';
+import 'package:aqloss/widgets/window_resize_area.dart';
 import 'package:window_manager/window_manager.dart';
 import 'screens/home_screen.dart';
 
@@ -127,6 +128,14 @@ class _AqlossAppState extends ConsumerState<AqlossApp>
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
+    ref.listen<SettingsState>(settingsProvider, (previous, next) {
+      // Also run once when settings finish loading: the GTK runner may have
+      // started with a different chrome mode than the stored preference.
+      final loadedNow = previous?.loaded != true && next.loaded;
+      if (loadedNow || previous?.windowChrome != next.windowChrome) {
+        applyWindowChrome(next.windowChrome);
+      }
+    });
     final catalog =
         ref.watch(l10nCatalogProvider).asData?.value ?? L10nCatalog.empty;
     final language = resolveLanguage(
@@ -143,7 +152,10 @@ class _AqlossAppState extends ConsumerState<AqlossApp>
 
     final linuxFlush =
         _isLinux && (ref.watch(windowFlushProvider) || _isMaximize);
-    final isWindowedLinux = _isLinux && !linuxFlush;
+    final isWindowedLinux =
+        _isLinux &&
+        settings.windowChrome == WindowChrome.custom &&
+        !linuxFlush;
 
     Color? accent;
     if (settings.accentMode != AccentMode.off) {
@@ -264,23 +276,25 @@ class _AqlossMaterialApp extends StatelessWidget {
             : BorderRadius.zero;
 
         if (isWindowedLinux) {
-          return Container(
-            padding: const EdgeInsets.all(14.0),
-            color: Colors.transparent,
+          return WindowResizeArea(
             child: Container(
-              decoration: BoxDecoration(
-                borderRadius: radius,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.4),
-                    blurRadius: 14.0,
-                    spreadRadius: 1.0,
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: radius,
-                child: Material(color: Colors.transparent, child: content),
+              padding: const EdgeInsets.all(14.0),
+              color: Colors.transparent,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.4),
+                      blurRadius: 14.0,
+                      spreadRadius: 1.0,
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: Material(color: Colors.transparent, child: content),
+                ),
               ),
             ),
           );

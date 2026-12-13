@@ -14,6 +14,7 @@ import 'app.dart';
 import 'plugins/plugin_registry.dart';
 import 'providers/plugin_provider.dart';
 import 'providers/settings_provider.dart';
+import 'providers/window_chrome_provider.dart';
 import 'services/audio_service.dart';
 import 'services/discord_service.dart';
 import 'services/notifier/media_control_windows.dart';
@@ -38,12 +39,20 @@ void main(List<String> args) async {
       await MediaControlPlatform.initialize();
     }
 
+    final prefs = await SharedPreferences.getInstance();
+    final windowChrome = storedWindowChrome(prefs);
+    if (Platform.isLinux) {
+      await writeWindowChromePref(windowChrome);
+    }
+
     await windowManager.waitUntilReadyToShow(
       WindowOptions(
         size: const Size(1280, 720),
         minimumSize: const Size(800, 600),
         center: true,
-        titleBarStyle: TitleBarStyle.hidden,
+        titleBarStyle: Platform.isLinux && windowChrome == WindowChrome.native
+            ? TitleBarStyle.normal
+            : TitleBarStyle.hidden,
         windowButtonVisibility: Platform.isMacOS ? false : null,
         skipTaskbar: false,
         title: 'Aqloss',

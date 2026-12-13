@@ -71,7 +71,7 @@ Map<String, dynamic> settingsToJson(SettingsState s) => {
   'hardwareAcceleration': s.hardwareAcceleration,
   'closeToTray': s.closeToTray,
   'reduceMotion': s.reduceMotion,
-  'showTitleBar': s.showTitleBar,
+  'windowChrome': s.windowChrome.name,
   'language': s.language,
 };
 
@@ -181,7 +181,11 @@ SettingsState settingsFromJson(
     hardwareAcceleration: json['hardwareAcceleration'] as bool? ?? true,
     closeToTray: json['closeToTray'] as bool? ?? true,
     reduceMotion: json['reduceMotion'] as bool? ?? false,
-    showTitleBar: json['showTitleBar'] as bool? ?? true,
+    windowChrome:
+        enumByName(WindowChrome.values, json['windowChrome']) ??
+        (json['showTitleBar'] == false
+            ? WindowChrome.native
+            : WindowChrome.custom),
     language: json['language'] as String? ?? '',
     loaded: true,
   );
