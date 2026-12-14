@@ -40,6 +40,23 @@ class QueuePanelBody extends ConsumerStatefulWidget {
 class _QueuePanelBodyState extends ConsumerState<QueuePanelBody> {
   final _search = TextEditingController();
 
+  List<Track>? _matchFrom;
+  String _matchQuery = '';
+  List<int> _matches = const [];
+
+  // The queue can hold 40k+ tracks and this widget rebuilds on every player
+  // tick; the match indices only depend on the queue and the query.
+  List<int> _matchesFor(List<Track> queue, String query) {
+    if (identical(_matchFrom, queue) && _matchQuery == query) return _matches;
+    _matchFrom = queue;
+    _matchQuery = query;
+    _matches = [
+      for (var i = 0; i < queue.length; i++)
+        if (queue[i].matchesQuery(query)) i,
+    ];
+    return _matches;
+  }
+
   @override
   void dispose() {
     _search.dispose();
@@ -58,10 +75,7 @@ class _QueuePanelBodyState extends ConsumerState<QueuePanelBody> {
     final curIdx = player.queueIndex;
     final notifier = ref.read(playerProvider.notifier);
     final query = _search.text;
-    final visible = <int>[
-      for (var i = 0; i < queue.length; i++)
-        if (queue[i].matchesQuery(query)) i,
-    ];
+    final visible = _matchesFor(queue, query);
 
     final panel = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

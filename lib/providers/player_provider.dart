@@ -391,11 +391,36 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     return existing.contains;
   }
 
+  static const _kVerifyWholeQueue = 500;
+  static const _kVerifyWindow = 32;
+
   Future<void> loadWithQueue(
     Track track,
     List<Track> queue, {
     int? atIndex,
   }) async {
+    // Clicking a song in a 40k track library must not stat every file before
+    // the first note: verify only the clicked track and a short window.
+    if (queue.length > _kVerifyWholeQueue) {
+      var idx = atIndex ?? queue.indexWhere((t) => t.path == track.path);
+      if (idx < 0) idx = 0;
+      final end = math.min(idx + _kVerifyWindow, queue.length);
+      var start = -1;
+      for (var i = idx; i < end; i++) {
+        if (File(queue[i].path).existsSync())
+        {
+          start = i;
+          break;
+        }
+      }
+      if (start < 0) start = idx;
+      var q = List<Track>.of(queue);
+      if (state.shuffle) q = _shuffleUpcoming(q, start);
+      state = state.copyWith(queue: q, queueIndex: start);
+      await _loadAndPlay(q[start]);
+      return;
+    }
+
     final pick = playableQueue(
       preferred: track,
       queue: queue,

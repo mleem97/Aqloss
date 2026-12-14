@@ -11,7 +11,7 @@ import 'package:aqloss/providers/settings_provider.dart';
 import 'package:aqloss/providers/library_nav_provider.dart';
 import 'package:aqloss/widgets/shared/now_playing_header.dart';
 import 'package:aqloss/widgets/shared/track_context_menu.dart';
-import 'package:aqloss/src/rust/api.dart' as backend;
+import 'package:aqloss/services/album_art_cache.dart';
 import 'package:aqloss/widgets/ui/app_shell.dart';
 import 'package:aqloss/theme/aqloss_tokens.dart';
 import 'package:aqloss/ui/m3/widgets/m3_search_field.dart';
@@ -538,10 +538,10 @@ class _AlbumThumbState extends State<_AlbumThumb> {
 
   Future<void> _load() async {
     try {
-      final bytes = await backend.readAlbumArtThumbnail(path: widget.path);
+      final bytes = await AlbumArtCache.instance.thumbnail(widget.path);
       if (mounted) {
         setState(() {
-          _art = bytes != null ? Uint8List.fromList(bytes) : null;
+          _art = bytes;
           _loaded = true;
         });
       }
@@ -667,12 +667,12 @@ class _AlbumCardState extends State<_AlbumCard>
 
   Future<void> _loadArt() async {
     try {
-      final bytes = await backend.readAlbumArtThumbnail(
-        path: widget.album.tracks.first.path,
+      final bytes = await AlbumArtCache.instance.thumbnail(
+        widget.album.tracks.first.path,
       );
       if (mounted) {
         setState(() {
-          _art = bytes != null ? Uint8List.fromList(bytes) : null;
+          _art = bytes;
           _artLoaded = true;
         });
       }
@@ -930,12 +930,12 @@ class _AlbumDetailScreenState extends ConsumerState<_AlbumDetailScreen>
 
   Future<void> _loadArt() async {
     try {
-      final bytes = await backend.readAlbumArt(
-        path: widget.album.tracks.first.path,
+      final bytes = await AlbumArtCache.instance.full(
+        widget.album.tracks.first.path,
       );
       if (mounted) {
         setState(() {
-          _art = bytes != null ? Uint8List.fromList(bytes) : null;
+          _art = bytes;
           _artLoaded = true;
         });
       }

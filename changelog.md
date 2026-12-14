@@ -4,11 +4,12 @@ What changed in each Aqloss release, written for people who use the app.
 
 ---
 
-## [1.2.4]
+## [1.2.5]
 
 ### Added
 
 - [Frontend] Complete German translation
+- [Frontend|Library] Album art is cached in memory, the queue list is not re-filtered on every tick, and starting a track from a huge library no longer stats the whole queue first
 - [Frontend|Library] Rescans reuse metadata for unchanged files and show scan progress
 - [Frontend|Linux] Custom window frame no longer draws KWin's titlebar on top of the in-app one
 - [Frontend|Linux] A window frame setting: Native uses the KDE or GNOME title bar, Custom keeps the Aqloss title bar over a frameless window. Changing it applies after a restart
