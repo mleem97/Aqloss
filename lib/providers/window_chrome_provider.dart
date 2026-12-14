@@ -41,6 +41,20 @@ File? _chromeFlagFile() {
   return File('$base/xyz.nokarin.aqloss/window_chrome');
 }
 
+/// The frame the GTK window was actually created with. The runner reads its
+/// saved flag before Flutter starts, so this can differ from the preference
+/// for one session (for example right after a mode change).
+Future<WindowChrome?> actualWindowChrome() async {
+  if (!Platform.isLinux) return null;
+  try {
+    final decorated = await _channel.invokeMethod<bool>('getDecorated');
+    if (decorated != null) {
+      return decorated ? WindowChrome.native : WindowChrome.custom;
+    }
+  } catch (_) {}
+  return null;
+}
+
 /// Persists the mode for the GTK runner, which reads it before Flutter starts.
 Future<void> writeWindowChromePref(WindowChrome chrome) async {
   final file = _chromeFlagFile();

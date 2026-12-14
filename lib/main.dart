@@ -25,6 +25,7 @@ void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final isDesktop = !Platform.isAndroid && !Platform.isIOS;
+  WindowChrome? actualChrome;
 
   if (isDesktop) {
     await windowManager.ensureInitialized();
@@ -41,7 +42,12 @@ void main(List<String> args) async {
 
     final prefs = await SharedPreferences.getInstance();
     final windowChrome = storedWindowChrome(prefs);
-    _container.read(appliedWindowChromeProvider.notifier).state = windowChrome;
+    // Never show both frames: if the runner already opened the window with
+    // the other mode, follow it for this session and store the preference for
+    // the next launch.
+    actualChrome = await actualWindowChrome();
+    _container.read(appliedWindowChromeProvider.notifier).state =
+        actualChrome ?? windowChrome;
     if (Platform.isLinux) {
       await writeWindowChromePref(windowChrome);
     }
@@ -69,6 +75,10 @@ void main(List<String> args) async {
 
   await AqlossCore.init();
   await Logger.init();
+  Logger.debugFrontend(
+    '[window_chrome] actual=$actualChrome applied='
+    '${_container.read(appliedWindowChromeProvider)}',
+  );
 
   runApp(
     UncontrolledProviderScope(container: _container, child: const AqlossApp()),
