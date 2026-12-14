@@ -804,6 +804,17 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     addAllToQueueNext(playable);
   }
 
+  void replaceTrack(Track track) {
+    final queue = [
+      for (final t in state.queue) t.path == track.path ? track : t,
+    ];
+    final current = state.currentTrack;
+    state = state.copyWith(
+      queue: queue,
+      currentTrack: current?.path == track.path ? track : current,
+    );
+  }
+
   void removeFromQueue(int index) {
     final q = List<Track>.from(state.queue);
     if (index < 0 || index >= q.length) return;

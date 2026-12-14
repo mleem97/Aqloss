@@ -513,5 +513,10 @@
   "mediaserver.unauthorized": "Gagal masuk",
   "mediaserver.jellyfin_hint": "Biarkan nama pengguna kosong untuk memakai kunci API.",
   "display.scheme": "Skema warna",
-  "display.scheme_sub": "Palet untuk antarmuka. Skema terinspirasi terminal berfungsi di setiap platform."
+  "display.scheme_sub": "Palet untuk antarmuka. Skema terinspirasi terminal berfungsi di setiap platform.",
+  "track.edit": "Ubah metadata",
+  "track.save": "Simpan",
+  "track.saved": "Metadata disimpan",
+  "track.save_failed": "Tidak dapat menyimpan metadata",
+  "track.album_artist": "Artis album"
 }

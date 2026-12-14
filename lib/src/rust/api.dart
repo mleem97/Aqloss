@@ -106,6 +106,22 @@ Future<Float32List> getSpectrumData({required int bucketCount}) =>
 Future<TrackInfo> readMetadata({required String path}) =>
     AqlossCore.instance.api.crateApiReadMetadata(path: path);
 
+Future<TrackInfo> writeTrackMetadata({
+  required String path,
+  String? title,
+  String? artist,
+  String? album,
+  String? albumArtist,
+  int? trackNumber,
+}) => AqlossCore.instance.api.crateApiWriteTrackMetadata(
+  path: path,
+  title: title,
+  artist: artist,
+  album: album,
+  albumArtist: albumArtist,
+  trackNumber: trackNumber,
+);
+
 Future<Uint8List?> readAlbumArt({required String path}) =>
     AqlossCore.instance.api.crateApiReadAlbumArt(path: path);
 
@@ -174,6 +190,18 @@ Future<void> pluginUnload({required String id}) =>
 
 Future<void> pluginSetEnabled({required String id, required bool enabled}) =>
     AqlossCore.instance.api.crateApiPluginSetEnabled(id: id, enabled: enabled);
+
+/// Calls a global Lua function of a plugin with JSON arguments and returns
+/// its JSON result. Source plugins use this for browse and stream lookups.
+Future<String> pluginCall({
+  required String id,
+  required String method,
+  required String argsJson,
+}) => AqlossCore.instance.api.crateApiPluginCall(
+  id: id,
+  method: method,
+  argsJson: argsJson,
+);
 
 Future<void> pluginDispatchTrackStart({
   required String title,

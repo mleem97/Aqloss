@@ -513,5 +513,10 @@
   "mediaserver.unauthorized": "Anmeldung fehlgeschlagen",
   "mediaserver.jellyfin_hint": "Benutzername leer lassen, um einen API-Key zu verwenden.",
   "display.scheme": "Farbschema",
-  "display.scheme_sub": "Palette für die Oberfläche. Terminal-inspirierte Schemata funktionieren auf jeder Plattform."
+  "display.scheme_sub": "Palette für die Oberfläche. Terminal-inspirierte Schemata funktionieren auf jeder Plattform.",
+  "track.edit": "Metadaten bearbeiten",
+  "track.save": "Speichern",
+  "track.saved": "Metadaten gespeichert",
+  "track.save_failed": "Metadaten konnten nicht gespeichert werden",
+  "track.album_artist": "Album-Interpret"
 }

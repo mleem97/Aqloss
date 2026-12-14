@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-14T15:25:32.762564+00:00",
+  "nodes": {
+    "rust_src_audio_engine_audioengine": {
+      "code_fingerprint": "5a6b64755be2313c082ebfa45d3214ee62c97d277ab347ac815eb832c22588d4",
+      "label": "AudioEngine",
+      "last": "2026-12-14T15:24:22.534474+00:00",
+      "provenance": [
+        {
+          "date": "2026-12-14T15:24:22.534474+00:00",
+          "outcome": "useful",
+          "q": "Why does `AudioEngine` connect `rust/src` to `Rust Core API Types`, `Audio Decoder`, `Metadata Cache`, `Rust Logging`, `FLAC Decoder`?"
+        }
+      ],
+      "score": 0.99998122,
+      "source_file": "rust/src/audio_engine.rs",
+      "status": "tentative",
+      "uses": 1
+    },
+    "rust_src_frb_generated": {
+      "code_fingerprint": "5dce858033b9afe3573a4c17dc0c87cf43ac4808d71f089e2349114a31948bfe",
+      "label": "()",
+      "last": "2026-12-14T15:24:21.715617+00:00",
+      "provenance": [
+        {
+          "date": "2026-12-14T15:24:21.715617+00:00",
+          "outcome": "useful",
+          "q": "Why does `()` connect `Rust Core API Types` to `rust/src`, `Metadata Cache`, `Rust Logging`, `FLAC Decoder` and others?"
+        }
+      ],
+      "score": 0.999981001,
+      "source_file": "rust/src/frb_generated.rs",
+      "status": "tentative",
+      "uses": 1
+    }
+  },
+  "version": 1
+}

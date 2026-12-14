@@ -1,5 +1,10 @@
 import 'package:aqloss/models/track.dart';
 import 'package:aqloss/providers/history_provider.dart';
+import 'package:aqloss/providers/library_provider.dart';
+import 'package:aqloss/providers/player_provider.dart';
+import 'package:aqloss/src/rust/api.dart' as backend;
+import 'package:aqloss/util/missing_files.dart';
+import 'package:aqloss/util/track_info_mapper.dart';
 import 'package:aqloss/theme/aqloss_tokens.dart';
 import 'package:aqloss/widgets/q_sheet.dart';
 import 'package:aqloss/widgets/q_toast.dart';
@@ -16,13 +21,47 @@ Future<void> showTrackInfoSheet(BuildContext context, Track track) {
   );
 }
 
-class TrackInfoSheet extends ConsumerWidget {
+class TrackInfoSheet extends ConsumerStatefulWidget {
   final Track track;
 
   const TrackInfoSheet({super.key, required this.track});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrackInfoSheet> createState() => _TrackInfoSheetState();
+}
+
+class _TrackInfoSheetState extends ConsumerState<TrackInfoSheet> {
+  late Track _track = widget.track;
+
+  Future<void> _edit() async {
+    final edit = await showDialog<_MetadataEdit>(
+      context: context,
+      builder: (_) => _EditMetadataDialog(track: _track),
+    );
+    if (edit == null || !mounted) return;
+    try {
+      final info = await backend.writeTrackMetadata(
+        path: _track.path,
+        title: edit.title,
+        artist: edit.artist,
+        album: edit.album,
+        albumArtist: edit.albumArtist,
+        trackNumber: edit.trackNumber,
+      );
+      final updated = trackFromInfo(info);
+      if (!mounted) return;
+      setState(() => _track = updated);
+      ref.read(libraryProvider.notifier).replaceTrack(updated);
+      ref.read(playerProvider.notifier).replaceTrack(updated);
+      if (mounted) QToast.show(context, tr('track.saved'));
+    } catch (_) {
+      if (mounted) QToast.show(context, tr('track.save_failed'));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final track = _track;
     final cs = Theme.of(context).colorScheme;
     final plays = ref.watch(historyProvider).playCount(track.path);
     final number = track.trackNumber;
@@ -45,13 +84,30 @@ class TrackInfoSheet extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 14),
-            Text(
-              track.displayTitle,
-              style: TextStyle(
-                color: cs.onSurface,
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    track.displayTitle,
+                    style: TextStyle(
+                      color: cs.onSurface,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ),
+                if (!isRemoteMediaPath(track.path))
+                  IconButton(
+                    tooltip: tr('track.edit'),
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(
+                      Icons.edit_outlined,
+                      size: 16,
+                      color: cs.onSurface.withValues(alpha: 0.45),
+                    ),
+                    onPressed: _edit,
+                  ),
+              ],
             ),
             Text(
               track.uiArtistAlbum,
@@ -160,6 +216,112 @@ class _InfoRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _MetadataEdit {
+  final String title;
+  final String artist;
+  final String album;
+  final String albumArtist;
+  final int? trackNumber;
+  const _MetadataEdit({
+    required this.title,
+    required this.artist,
+    required this.album,
+    required this.albumArtist,
+    required this.trackNumber,
+  });
+}
+
+class _EditMetadataDialog extends StatefulWidget {
+  final Track track;
+  const _EditMetadataDialog({required this.track});
+
+  @override
+  State<_EditMetadataDialog> createState() => _EditMetadataDialogState();
+}
+
+class _EditMetadataDialogState extends State<_EditMetadataDialog> {
+  late final _title = TextEditingController(text: widget.track.title ?? '');
+  late final _artist = TextEditingController(text: widget.track.artist ?? '');
+  late final _album = TextEditingController(text: widget.track.album ?? '');
+  late final _albumArtist = TextEditingController(
+    text: widget.track.albumArtist ?? '',
+  );
+  late final _trackNumber = TextEditingController(
+    text: widget.track.trackNumber?.toString() ?? '',
+  );
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _artist.dispose();
+    _album.dispose();
+    _albumArtist.dispose();
+    _trackNumber.dispose();
+    super.dispose();
+  }
+
+  Widget _field(
+    TextEditingController controller,
+    String label, {
+    TextInputType? keyboardType,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(
+        labelText: label,
+        isDense: true,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(tr('track.edit')),
+      content: SizedBox(
+        width: 360,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _field(_title, tr('library.title')),
+              _field(_artist, tr('library.artist')),
+              _field(_album, tr('library.album')),
+              _field(_albumArtist, tr('track.album_artist')),
+              _field(
+                _trackNumber,
+                tr('library.track'),
+                keyboardType: TextInputType.number,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(tr('integrations.cancel')),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(
+            _MetadataEdit(
+              title: _title.text,
+              artist: _artist.text,
+              album: _album.text,
+              albumArtist: _albumArtist.text,
+              trackNumber: int.tryParse(_trackNumber.text.trim()),
+            ),
+          ),
+          child: Text(tr('track.save')),
+        ),
+      ],
     );
   }
 }

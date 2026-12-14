@@ -321,6 +321,22 @@ impl PluginInstance {
         }
         Ok(())
     }
+
+    /// Calls a global Lua function with JSON args and returns its JSON result.
+    fn call_function(&self, name: &str, args_json: &str) -> Result<String> {
+        let globals = self.lua.globals();
+        let func: Option<LuaFunction> = globals.get(name)?;
+        let func = func.ok_or_else(|| anyhow!("{} does not define {name}", self.manifest.id))?;
+        let args: serde_json::Value = if args_json.trim().is_empty() {
+            serde_json::Value::Null
+        } else {
+            serde_json::from_str(args_json).map_err(|e| anyhow!("args json: {e}"))?
+        };
+        let lua_args = json_to_lua(&self.lua, &args)?;
+        let result: LuaValue = func.call(lua_args)?;
+        let json = lua_to_json(&self.lua, &result)?;
+        serde_json::to_string(&json).map_err(|e| anyhow!("result json: {e}"))
+    }
 }
 
 fn json_to_lua<'lua>(lua: &'lua Lua, val: &serde_json::Value) -> Result<LuaValue> {
@@ -453,6 +469,18 @@ impl LuaPluginEngine {
 
     pub fn manifest(&self, id: &str) -> Option<PluginManifest> {
         self.plugins.get(id).map(|p| p.manifest.clone())
+    }
+
+    /// Calls a Lua function exposed by a plugin (used by source plugins).
+    pub fn call(&self, id: &str, function: &str, args_json: &str) -> Result<String> {
+        let inst = self
+            .plugins
+            .get(id)
+            .ok_or_else(|| anyhow!("plugin {id} not loaded"))?;
+        if !inst.enabled {
+            return Err(anyhow!("plugin {id} is disabled"));
+        }
+        inst.call_function(function, args_json)
     }
 
     pub fn dispatch(&self, event: &PluginEvent) {
@@ -594,9 +622,7 @@ mod tests {
             r#"{"id":"xyz.test.theme","name":"t","version":"1.0.0","author":"t","permissions":["theme"]}"#,
             "function on_load() aqloss.set_app_bar_color('#1A1A1A') end",
         );
-        with_engine(|e| e.load_plugin(&ok_dir))
-            .unwrap()
-            .unwrap();
+        with_engine(|e| e.load_plugin(&ok_dir)).unwrap().unwrap();
         assert_eq!(app_bar_color(), Some("#FF1A1A1A".into()));
 
         with_engine(|e| e.set_enabled("xyz.test.theme", false)).unwrap();
@@ -612,9 +638,7 @@ mod tests {
             r#"{"id":"xyz.test.theme.deny","name":"t","version":"1.0.0","author":"t","permissions":[]}"#,
             "function on_load() aqloss.set_app_bar_color('#FFFFFF') end",
         );
-        with_engine(|e| e.load_plugin(&deny_dir))
-            .unwrap()
-            .unwrap();
+        with_engine(|e| e.load_plugin(&deny_dir)).unwrap().unwrap();
         assert_eq!(app_bar_color(), None);
         with_engine(|e| e.unload_plugin("xyz.test.theme.deny")).unwrap();
 

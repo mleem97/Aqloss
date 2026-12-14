@@ -92,6 +92,47 @@ pub fn read_track_info(path: &str) -> Result<TrackInfo> {
     })
 }
 
+/// Writes the given tags to a local audio file and returns the fresh info.
+/// `None` leaves a field untouched, an empty string removes it.
+pub fn write_track_metadata(
+    path: &str,
+    title: Option<String>,
+    artist: Option<String>,
+    album: Option<String>,
+    album_artist: Option<String>,
+    track_number: Option<u32>,
+) -> Result<TrackInfo> {
+    if path.starts_with("http://") || path.starts_with("https://") {
+        return Err(anyhow::anyhow!("remote tracks cannot be edited"));
+    }
+    let mut tagged = lofty::read_from_path(path)?;
+    if tagged.primary_tag().is_none() {
+        let tag_type = tagged.file_type().primary_tag_type();
+        tagged.insert_tag(lofty::tag::Tag::new(tag_type));
+    }
+    {
+        let tag = tagged
+            .primary_tag_mut()
+            .ok_or_else(|| anyhow::anyhow!("file has no writable tag"))?;
+        let mut set = |key: ItemKey, value: Option<String>| {
+            if let Some(value) = value {
+                if value.trim().is_empty() {
+                    tag.remove_key(key);
+                } else {
+                    tag.insert_text(key, value);
+                }
+            }
+        };
+        set(ItemKey::TrackTitle, title);
+        set(ItemKey::TrackArtist, artist);
+        set(ItemKey::AlbumTitle, album);
+        set(ItemKey::AlbumArtist, album_artist);
+        set(ItemKey::TrackNumber, track_number.map(|n| n.to_string()));
+    }
+    tagged.save_to_path(path, lofty::config::WriteOptions::default())?;
+    read_track_info(path)
+}
+
 fn parse_gain_db(s: &str) -> Option<f64> {
     let trimmed = s
         .trim()
@@ -248,8 +289,7 @@ pub fn scan_directory(dir: &str) -> Result<Vec<String>> {
     if !root.exists() {
         return Ok(Vec::new());
     }
-    std::fs::read_dir(root)
-        .map_err(|e| anyhow::anyhow!("cannot read {dir}: {e}"))?;
+    std::fs::read_dir(root).map_err(|e| anyhow::anyhow!("cannot read {dir}: {e}"))?;
 
     let mut paths = Vec::new();
     for entry in walkdir::WalkDir::new(dir)

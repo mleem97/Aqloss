@@ -537,4 +537,9 @@ const kEnglishCopy = <String, String>{
   'display.scheme': 'Color scheme',
   'display.scheme_sub':
       'Palette for the interface. Terminal-inspired schemes work on every platform.',
+  'track.edit': 'Edit metadata',
+  'track.save': 'Save',
+  'track.saved': 'Metadata saved',
+  'track.save_failed': 'Could not save metadata',
+  'track.album_artist': 'Album artist',
 };

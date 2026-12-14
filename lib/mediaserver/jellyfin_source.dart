@@ -25,7 +25,8 @@ class JellyfinSource implements MediaServerSource {
 
   Map<String, String> get _headers => {
     'Content-Type': 'application/json',
-    'X-Emby-Authorization': _authHeader(instance.id),
+    // Jellyfin 12+ rejects X-Emby-Authorization with HTTP 400.
+    'Authorization': _authHeader(instance.id),
     if ((instance.secret ?? '').isNotEmpty) 'X-Emby-Token': instance.secret!,
   };
 
@@ -41,7 +42,7 @@ class JellyfinSource implements MediaServerSource {
           Uri.parse('$base/Users/AuthenticateByName'),
           headers: {
             'Content-Type': 'application/json',
-            'X-Emby-Authorization': _authHeader(deviceId),
+            'Authorization': _authHeader(deviceId),
           },
           body: jsonEncode({'Username': username, 'Pw': password}),
         )
@@ -71,7 +72,7 @@ class JellyfinSource implements MediaServerSource {
         .get(
           Uri.parse('$base/Users/Me'),
           headers: {
-            'X-Emby-Authorization': _authHeader(deviceId),
+            'Authorization': _authHeader(deviceId),
             'X-Emby-Token': apiKey,
           },
         )

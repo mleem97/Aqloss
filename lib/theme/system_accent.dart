@@ -7,9 +7,9 @@ import 'package:flutter/material.dart';
 /// cannot be read.
 Future<Color?> readSystemAccent() async {
   try {
-    if (Platform.isLinux) return _linuxAccent();
-    if (Platform.isWindows) return _windowsAccent();
-    if (Platform.isMacOS) return _macosAccent();
+    if (Platform.isLinux) return await _linuxAccent();
+    if (Platform.isWindows) return await _windowsAccent();
+    if (Platform.isMacOS) return await _macosAccent();
   } catch (_) {}
   return null;
 }

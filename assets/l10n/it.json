@@ -512,5 +512,10 @@
   "mediaserver.unauthorized": "Accesso non riuscito",
   "mediaserver.jellyfin_hint": "Lascia vuoto il nome utente per usare una chiave API.",
   "display.scheme": "Schema colori",
-  "display.scheme_sub": "Palette per l'interfaccia. Schemi ispirati ai terminali funzionano su ogni piattaforma."
+  "display.scheme_sub": "Palette per l'interfaccia. Schemi ispirati ai terminali funzionano su ogni piattaforma.",
+  "track.edit": "Modifica metadati",
+  "track.save": "Salva",
+  "track.saved": "Metadati salvati",
+  "track.save_failed": "Impossibile salvare i metadati",
+  "track.album_artist": "Artista album"
 }

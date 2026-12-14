@@ -184,6 +184,17 @@ pub fn get_spectrum_data(bucket_count: u32) -> Vec<f32> {
 pub fn read_metadata(path: String) -> Result<TrackInfo> {
     metadata::read_track_info(&path)
 }
+pub fn write_track_metadata(
+    path: String,
+    title: Option<String>,
+    artist: Option<String>,
+    album: Option<String>,
+    album_artist: Option<String>,
+    track_number: Option<u32>,
+) -> Result<TrackInfo> {
+    metadata::write_track_metadata(&path, title, artist, album, album_artist, track_number)
+}
+
 pub fn read_album_art(path: String) -> Result<Option<Vec<u8>>> {
     metadata::read_album_art(&path)
 }
@@ -271,6 +282,12 @@ pub fn plugin_unload(id: String) {
 
 pub fn plugin_set_enabled(id: String, enabled: bool) {
     let _ = plugin_engine::with_engine(|e| e.set_enabled(&id, enabled));
+}
+
+/// Calls a global Lua function of a plugin with JSON arguments and returns
+/// its JSON result. Source plugins use this for browse and stream lookups.
+pub fn plugin_call(id: String, method: String, args_json: String) -> Result<String> {
+    plugin_engine::with_engine(|e| e.call(&id, &method, &args_json))?
 }
 
 pub fn plugin_dispatch_track_start(

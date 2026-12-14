@@ -474,6 +474,15 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
     }
   }
 
+  Future<void> replaceTrack(Track track) async {
+    final tracks = [
+      for (final t in state.tracks) t.path == track.path ? track : t,
+    ];
+    state = state.copyWith(tracks: tracks);
+    await _applyFilter();
+    await _writeCache(tracks);
+  }
+
   Future<void> _applyFilter() async {
     final filtered = await _rebuildFiltered(state.tracks, state);
     if (mounted) state = state.copyWith(cachedFiltered: filtered);
