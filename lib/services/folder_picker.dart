@@ -54,7 +54,12 @@ Future<String?> pickLibraryFolder(BuildContext context) async {
   final raw = await pickDirectory(context, dialogTitle: 'Select music folder');
   if (raw == null) return null;
   final path = resolveAndroidPath(raw);
-  if (!isScannableFolderPath(path)) {
+  // The SAF picker can return an URI we cannot map to a real path; without
+  // this check such a folder was stored and then silently scanned empty.
+  final usable =
+      isScannableFolderPath(path) &&
+      (!Platform.isAndroid || Directory(path).existsSync());
+  if (!usable) {
     throw const DirectoryPickerException(kAndroidFolderUnusableMessage);
   }
   return path;
