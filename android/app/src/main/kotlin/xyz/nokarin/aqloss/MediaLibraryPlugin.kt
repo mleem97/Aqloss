@@ -37,8 +37,10 @@ class MediaLibraryPlugin(
     private fun audioDirectories(): List<Map<String, Any>> {
         val dirs = linkedMapOf<String, Int>()
         val projection = arrayOf(MediaStore.Audio.Media.DATA)
+        // Music, podcasts and audiobooks - not voice notes or ringtones.
         val selection =
-            "${MediaStore.Audio.Media.IS_PENDING} = 0 AND ${MediaStore.Audio.Media.IS_TRASHED} = 0"
+            "is_pending = 0 AND is_trashed = 0 AND " +
+                "(is_music != 0 OR is_podcast != 0 OR is_audiobook != 0)"
         context.contentResolver.query(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
             projection,

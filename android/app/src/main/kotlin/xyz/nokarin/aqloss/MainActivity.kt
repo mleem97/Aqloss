@@ -1,6 +1,7 @@
 package xyz.nokarin.aqloss
 
 import android.content.Intent
+import android.util.Log
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -15,6 +16,7 @@ class MainActivity : FlutterActivity() {
     private val fileOpenChannel = "xyz.nokarin.aqloss/file_open"
     private var flutterFileChannel: MethodChannel? = null
     private var pendingFilePath: String? = null
+    private var dartFileReady = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -26,11 +28,22 @@ class MainActivity : FlutterActivity() {
         flutterFileChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             fileOpenChannel,
-        )
-        // Flush pending path from onCreate
-        pendingFilePath?.let { path ->
-            flutterFileChannel?.invokeMethod("openFile", path)
-            pendingFilePath = null
+        ).apply {
+            // The Dart handler is only ready after the first frame, so the
+            // pending path from onCreate waits for its "ready" call.
+            setMethodCallHandler { call, result ->
+                if (call.method == "ready") {
+                    dartFileReady = true
+                    Log.i("AqlossIntent", "dart ready pending=$pendingFilePath")
+                    pendingFilePath?.let { path ->
+                        invokeMethod("openFile", path)
+                        pendingFilePath = null
+                    }
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
         }
     }
 
@@ -49,9 +62,10 @@ class MainActivity : FlutterActivity() {
         if (intent?.action != Intent.ACTION_VIEW) return
         val uri = intent.data ?: return
         val path = resolveToLocalPath(uri) ?: return
+        Log.i("AqlossIntent", "open path=$path channel=${flutterFileChannel != null}")
 
         val ch = flutterFileChannel
-        if (ch != null) {
+        if (dartFileReady && ch != null) {
             ch.invokeMethod("openFile", path)
         } else {
             pendingFilePath = path

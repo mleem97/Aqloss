@@ -86,8 +86,8 @@ class MediaControlPlatform {
         'artist': artist,
         'album': album,
         'isPlaying': isPlaying,
-        'positionMs': (position?.inMilliseconds ?? 0).toDouble(),
-        'durationMs': (duration?.inMilliseconds ?? 0).toDouble(),
+        'positionMs': position?.inMilliseconds ?? 0,
+        'durationMs': duration?.inMilliseconds ?? 0,
         'artBytes': artBytes,
       });
     } on MissingPluginException {

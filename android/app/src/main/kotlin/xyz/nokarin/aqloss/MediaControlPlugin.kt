@@ -137,8 +137,8 @@ object MediaControlsPlugin : MethodCallHandler {
         artist = call.argument<String>("artist") ?: ""
         album = call.argument<String>("album") ?: ""
         isPlaying = call.argument<Boolean>("isPlaying") ?: false
-        posMs = call.argument<Int>("positionMs")?.toLong() ?: 0L
-        durMs = call.argument<Int>("durationMs")?.toLong() ?: 0L
+        posMs = call.argument<Number>("positionMs")?.toLong() ?: 0L
+        durMs = call.argument<Number>("durationMs")?.toLong() ?: 0L
         art = decodeArt(call.argument<ByteArray>("artBytes"))
 
         val meta = MediaMetadataCompat.Builder()
