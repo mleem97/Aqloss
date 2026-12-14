@@ -607,6 +607,16 @@ static void aqloss_activate(GApplication *application)
                               }),
                    self);
   self->native_chrome = read_native_chrome_pref();
+  if (!self->native_chrome)
+  {
+    // An (invisible) titlebar widget makes GTK request client-side
+    // decorations; otherwise KWin falls back to drawing its own titlebar
+    // on top of the in-app one.
+    GtkWidget *csd = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_size_request(csd, -1, 0);
+    gtk_widget_show(csd);
+    gtk_window_set_titlebar(window, csd);
+  }
   gtk_window_set_decorated(window, self->native_chrome);
   gtk_window_set_title(window, "Aqloss");
   gtk_window_set_default_size(window, 1280, 720);
