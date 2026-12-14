@@ -1531,14 +1531,17 @@ class _DisplayPane extends ConsumerWidget {
                 onChanged: (_) => n.toggleMaterialYou(),
               ),
             ],
-            _Div(),
-            _ToggleRow(
-              icon: Icons.speed_rounded,
-              title: tr('display.gpu'),
-              subtitle: tr('display.gpu_sub'),
-              value: s.hardwareAcceleration,
-              onChanged: (_) => n.toggleHardwareAcceleration(),
-            ),
+            // GPU preference only applies to the desktop embedders.
+            if (!Platform.isAndroid && !Platform.isIOS) ...[
+              _Div(),
+              _ToggleRow(
+                icon: Icons.speed_rounded,
+                title: tr('display.gpu'),
+                subtitle: tr('display.gpu_sub'),
+                value: s.hardwareAcceleration,
+                onChanged: (_) => n.toggleHardwareAcceleration(),
+              ),
+            ],
             _Div(),
             _ToggleRow(
               icon: Icons.motion_photos_off_outlined,
@@ -1885,21 +1888,24 @@ class _ShortcutsPaneState extends ConsumerState<_ShortcutsPane> {
           ),
           _SettingsCard(
             children: [
-              for (int i = 0; i < entry.value.length; i++) ...[
-                if (i > 0) _Div(),
+              // The mini player window is desktop only.
+              for (final action in entry.value.where(
+                (a) =>
+                    a != ShortcutAction.miniPlayer ||
+                    (!Platform.isAndroid && !Platform.isIOS),
+              )) ...[
+                if (action != entry.value.first) _Div(),
                 _ShortcutBindingRow(
-                  action: entry.value[i],
-                  bound: s.binding(entry.value[i]),
-                  isDefault: !s.shortcuts.containsKey(entry.value[i]),
-                  capturing: _capturing == entry.value[i],
-                  onCapture: () => _startCapture(entry.value[i]),
+                  action: action,
+                  bound: s.binding(action),
+                  isDefault: !s.shortcuts.containsKey(action),
+                  capturing: _capturing == action,
+                  onCapture: () => _startCapture(action),
                   onCancel: _cancelCapture,
-                  onCaptured: (key) => _onKeyCaptured(entry.value[i], key),
+                  onCaptured: (key) => _onKeyCaptured(action, key),
                   onReset: () {
-                    ref
-                        .read(settingsProvider.notifier)
-                        .resetShortcut(entry.value[i]);
-                    if (_capturing == entry.value[i]) _cancelCapture();
+                    ref.read(settingsProvider.notifier).resetShortcut(action);
+                    if (_capturing == action) _cancelCapture();
                   },
                 ),
               ],
@@ -2634,17 +2640,20 @@ class _IntegrationsPane extends ConsumerWidget {
       children: [
         _SettingsCard(
           children: [
-            _ToggleRow(
-              icon: Icons.videogame_asset_outlined,
-              title: tr('integrations.discord'),
-              subtitle: tr('integrations.discord_sub'),
-              value: s.discordRpc,
-              onChanged: (_) {
-                n.toggleDiscordRpc();
-                DiscordService.enabled = !s.discordRpc;
-              },
-            ),
-            _Div(),
+            // Discord Rich Presence only exists on desktop.
+            if (!Platform.isAndroid && !Platform.isIOS) ...[
+              _ToggleRow(
+                icon: Icons.videogame_asset_outlined,
+                title: tr('integrations.discord'),
+                subtitle: tr('integrations.discord_sub'),
+                value: s.discordRpc,
+                onChanged: (_) {
+                  n.toggleDiscordRpc();
+                  DiscordService.enabled = !s.discordRpc;
+                },
+              ),
+              _Div(),
+            ],
             _ToggleRow(
               icon: Icons.radio_button_checked_rounded,
               title: tr('integrations.lastfm'),

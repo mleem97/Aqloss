@@ -8,6 +8,8 @@ What changed in each Aqloss release, written for people who use the app.
 
 ### Added
 
+- [Frontend|Mobile] The bottom navigation and the mini player are stacked in one column, so the toolbar can no longer cover the play buttons
+- [Frontend|Mobile] Desktop-only options (Discord presence, GPU preference, mini player) are hidden on Android and iOS
 - [Frontend] ListenBrainz tokens are verified when saved and the signed-in status stays visible
 - [Frontend] Lua source plugins in the media server screen (installable .aqx)
 - [Frontend] Media server browser: OpenSubsonic and Jellyfin/Emby instances, several servers side by side, with per-instance availability

@@ -151,7 +151,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
       case ShortcutAction.search:
         globalSearchKey.currentState?.show();
       case ShortcutAction.miniPlayer:
-        MiniPlayerWindow.toggle(context);
+        if (!Platform.isAndroid && !Platform.isIOS) {
+          MiniPlayerWindow.toggle(context);
+        }
       case ShortcutAction.navPlayer:
         setState(() => _route = 0);
       case ShortcutAction.navLibrary:
@@ -420,14 +422,11 @@ class _MobileShellState extends ConsumerState<_MobileShell> {
     final aq = context.aq;
     final cs = Theme.of(context).colorScheme;
     final isM3 = context.isMaterial3Ui;
-    final bottom = MediaQuery.paddingOf(context).bottom;
     final showMini = widget.hasTrack && widget.route != 0;
-    final contentBottom = 72.0 + bottom + (showMini ? 58.0 : 0.0);
 
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Colors.transparent,
-      extendBody: true,
       drawer: _MobileDrawer(
         route: widget.route,
         onSelect: widget.onRouteChanged,
@@ -444,13 +443,12 @@ class _MobileShellState extends ConsumerState<_MobileShell> {
       onEndDrawerChanged: (open) {
         ref.read(queuePanelOpenProvider.notifier).state = open;
       },
-      body: Padding(
-        padding: EdgeInsets.only(bottom: contentBottom),
-        child: widget.screen,
-      ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
+      // The bars are part of the body column instead of overlay + bottom
+      // navigation bar, so the navigation toolbar can never cover the mini
+      // player (or any screen content) on any screen size or inset.
+      body: Column(
         children: [
+          Expanded(child: widget.screen),
           if (showMini)
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
