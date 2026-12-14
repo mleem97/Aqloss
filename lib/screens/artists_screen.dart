@@ -95,12 +95,24 @@ class _ArtistsScreenState extends ConsumerState<ArtistsScreen> {
     super.dispose();
   }
 
+  List<Track>? _groupedFrom;
+  List<ArtistInfo> _grouped = const [];
+
+  // Grouping 40k+ tracks on every rebuild froze the whole screen; only redo
+  // it when the library actually changed.
+  List<ArtistInfo> _artistsFor(List<Track> tracks) {
+    if (identical(_groupedFrom, tracks)) return _grouped;
+    _groupedFrom = tracks;
+    _grouped = _groupArtists(tracks);
+    return _grouped;
+  }
+
   void _consumeNav() {
     final req = ref.read(libraryNavProvider);
     if (req == null || req.kind != LibraryNavKind.artist) return;
     ref.read(libraryNavProvider.notifier).state = null;
     if (!mounted) return;
-    final artists = _groupArtists(ref.read(libraryProvider).tracks);
+    final artists = _artistsFor(ref.read(libraryProvider).tracks);
     final want = req.artist.toLowerCase();
     final match = artists.where((a) => a.name.toLowerCase() == want);
     if (match.isEmpty) return;
@@ -122,7 +134,7 @@ class _ArtistsScreenState extends ConsumerState<ArtistsScreen> {
     final library = ref.watch(libraryProvider);
     final cs = Theme.of(context).colorScheme;
 
-    final all = _groupArtists(library.tracks);
+    final all = _artistsFor(library.tracks);
     final artists = _query.isEmpty
         ? all
         : all

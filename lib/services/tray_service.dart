@@ -5,6 +5,7 @@ import 'package:aqloss/services/audio_service.dart';
 import 'package:aqloss/util/logger.dart';
 import 'package:aqloss/util/tray.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -44,7 +45,7 @@ class TrayService with TrayListener {
   Future<void> _doInit() async {
     try {
       trayManager.addListener(this);
-      await trayManager.setIcon(_iconPath());
+      await trayManager.setIcon(await _iconPath());
       // Linux AppIndicator shows an empty dbusmenu until this runs
       await _setMenu(playing: false);
       await _setTooltip('Aqloss');
@@ -174,11 +175,29 @@ class TrayService with TrayListener {
     }
   }
 
-  String _iconPath() {
+  Future<String> _iconPath() async {
     if (Platform.isLinux && Platform.environment.containsKey('FLATPAK_ID')) {
       return 'xyz.nokarin.aqloss';
     }
     if (Platform.isWindows) return 'assets/icons/app_icon.ico';
+    if (Platform.isLinux) {
+      // AppIndicator needs a real file path; asset paths are relative to the
+      // (unknown) working directory of the launcher. Extract the bundled icon.
+      try {
+        final bytes = await rootBundle.load('assets/icons/icon_64.png');
+        final file = File(
+          '${Directory.systemTemp.path}/aqloss_tray_icon_${Platform.environment['USER'] ?? 'user'}.png',
+        );
+        final data = bytes.buffer.asUint8List(
+          bytes.offsetInBytes,
+          bytes.lengthInBytes,
+        );
+        if (!await file.exists() || await file.length() != data.length) {
+          await file.writeAsBytes(data);
+        }
+        return file.path;
+      } catch (_) {}
+    }
     return 'assets/icons/icon_32.png';
   }
 }

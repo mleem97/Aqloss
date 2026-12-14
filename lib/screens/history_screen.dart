@@ -366,7 +366,6 @@ class _LovedTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(historyProvider);
-    final library = ref.watch(libraryProvider);
 
     if (!history.loaded) {
       return const Center(
@@ -386,7 +385,7 @@ class _LovedTab extends ConsumerWidget {
       );
     }
 
-    final trackByPath = {for (final t in library.tracks) t.path: t};
+    final trackByPath = ref.watch(libraryTrackByPathProvider);
     final loved = history.lovedPaths
         .map((path) => trackByPath[path])
         .whereType<Track>()
@@ -434,9 +433,8 @@ class _LovedTile extends ConsumerWidget {
 
     return _HoverableTile(
       onTap: () {
-        final library = ref.read(libraryProvider);
         final lovedPaths = ref.read(historyProvider).lovedPaths;
-        final trackByPath = {for (final t in library.tracks) t.path: t};
+        final trackByPath = ref.read(libraryTrackByPathProvider);
         final lovedTracks = lovedPaths
             .map((p) => trackByPath[p])
             .whereType<Track>()

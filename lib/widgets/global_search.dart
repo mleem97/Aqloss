@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aqloss/models/track.dart';
 import 'package:aqloss/providers/library_provider.dart';
 import 'package:aqloss/providers/player_provider.dart';
@@ -98,6 +100,11 @@ class _SearchModalState extends ConsumerState<_SearchModal> {
   final _ctrl = TextEditingController();
   final _focus = FocusNode();
   String _query = '';
+  Timer? _debounce;
+
+  List<Track>? _mapsFrom;
+  Map<String, List<Track>> _albumMap = const {};
+  Map<String, List<Track>> _artistMap = const {};
 
   @override
   void initState() {
@@ -108,10 +115,33 @@ class _SearchModalState extends ConsumerState<_SearchModal> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     SearchFocusTracker.instance.unregister(_focus);
     _ctrl.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  void _onQueryChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 150), () {
+      if (mounted) setState(() => _query = value);
+    });
+  }
+
+  // One pass per library change instead of three passes per keystroke.
+  void _ensureMaps(List<Track> tracks) {
+    if (identical(_mapsFrom, tracks)) return;
+    _mapsFrom = tracks;
+    final albums = <String, List<Track>>{};
+    final artists = <String, List<Track>>{};
+    for (final t in tracks) {
+      final album = t.album;
+      if (album != null) albums.putIfAbsent(album, () => []).add(t);
+      artists.putIfAbsent(t.uiArtist, () => []).add(t);
+    }
+    _albumMap = albums;
+    _artistMap = artists;
   }
 
   List<SearchResult> _buildResults() {
@@ -122,14 +152,10 @@ class _SearchModalState extends ConsumerState<_SearchModal> {
     final playlists = ref.read(playlistProvider);
     final tracks = library.tracks;
     final results = <SearchResult>[];
+    _ensureMaps(tracks);
 
     // Tracks
-    final tracksMap = <String, List<Track>>{};
-    for (final t in tracks) {
-      if (t.album == null) continue;
-      tracksMap.putIfAbsent(t.album!, () => []).add(t);
-    }
-    final matchTracks = tracksMap.entries
+    final matchTracks = _albumMap.entries
         .where(
           (t) =>
               t.value.first.displayTitle.toLowerCase().contains(q) ||
@@ -142,12 +168,7 @@ class _SearchModalState extends ConsumerState<_SearchModal> {
     }
 
     // Albums
-    final albumMap = <String, List<Track>>{};
-    for (final t in tracks) {
-      if (t.album == null) continue;
-      albumMap.putIfAbsent(t.album!, () => []).add(t);
-    }
-    final matchAlbums = albumMap.entries
+    final matchAlbums = _albumMap.entries
         .where(
           (e) =>
               e.key.toLowerCase().contains(q) ||
@@ -168,11 +189,7 @@ class _SearchModalState extends ConsumerState<_SearchModal> {
     }
 
     // Artists
-    final artistMap = <String, List<Track>>{};
-    for (final t in tracks) {
-      artistMap.putIfAbsent(t.uiArtist, () => []).add(t);
-    }
-    final matchArtists = artistMap.entries
+    final matchArtists = _artistMap.entries
         .where((e) => e.key.toLowerCase().contains(q))
         .take(3);
     for (final e in matchArtists) {
@@ -231,7 +248,7 @@ class _SearchModalState extends ConsumerState<_SearchModal> {
                           results: results,
                           ctrl: _ctrl,
                           focusNode: _focus,
-                          onChanged: (v) => setState(() => _query = v),
+                          onChanged: _onQueryChanged,
                           onClose: widget.onClose,
                           typeLabel: _typeLabel,
                         ),
@@ -260,7 +277,7 @@ class _SearchModalState extends ConsumerState<_SearchModal> {
                           results: results,
                           ctrl: _ctrl,
                           focusNode: _focus,
-                          onChanged: (v) => setState(() => _query = v),
+                          onChanged: _onQueryChanged,
                           onClose: widget.onClose,
                           typeLabel: _typeLabel,
                         ),

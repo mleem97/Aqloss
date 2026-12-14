@@ -96,6 +96,17 @@ class AlbumsScreen extends ConsumerStatefulWidget {
 class _AlbumsScreenState extends ConsumerState<AlbumsScreen> {
   final _searchCtrl = TextEditingController();
   String _query = '';
+  List<Track>? _groupedFrom;
+  List<_Album> _grouped = const [];
+
+  // Grouping 40k+ tracks on every rebuild froze the whole screen; only redo
+  // it when the library actually changed.
+  List<_Album> _albumsFor(List<Track> tracks) {
+    if (identical(_groupedFrom, tracks)) return _grouped;
+    _groupedFrom = tracks;
+    _grouped = _groupAlbums(tracks);
+    return _grouped;
+  }
 
   @override
   void initState() {
@@ -114,7 +125,7 @@ class _AlbumsScreenState extends ConsumerState<AlbumsScreen> {
     if (req == null || req.kind != LibraryNavKind.album) return;
     ref.read(libraryNavProvider.notifier).state = null;
     if (!mounted) return;
-    final albums = _groupAlbums(ref.read(libraryProvider).tracks);
+    final albums = _albumsFor(ref.read(libraryProvider).tracks);
     final album = _findAlbum(albums, req);
     if (album == null) return;
     Navigator.of(
@@ -153,7 +164,7 @@ class _AlbumsScreenState extends ConsumerState<AlbumsScreen> {
     final viewMode = ref.watch(settingsProvider).albumViewMode;
     final cs = Theme.of(context).colorScheme;
 
-    final allAlbums = _groupAlbums(library.tracks);
+    final allAlbums = _albumsFor(library.tracks);
     final albums = _query.isEmpty
         ? allAlbums
         : allAlbums

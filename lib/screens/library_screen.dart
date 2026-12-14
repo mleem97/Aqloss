@@ -206,14 +206,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 }
 
 // Stats row
-class _Stats extends StatelessWidget {
+class _Stats extends ConsumerWidget {
   final LibraryState library;
   const _Stats({required this.library});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
-    final d = library.totalDuration;
+    final summary = ref.watch(librarySummaryProvider);
+    final d = summary.totalDuration;
     final time = d.inHours > 0
         ? '${d.inHours}h ${d.inMinutes.remainder(60)}m'
         : '${d.inMinutes}m';
@@ -223,13 +224,13 @@ class _Stats extends StatelessWidget {
     );
     return Text(
       trFill('library.tracks_time', {
-            'count': '${library.totalTracks}',
+            'count': '${summary.totalTracks}',
             'time': time,
           }) +
-          (library.losslessTracks.isEmpty
+          (summary.losslessCount == 0
               ? ''
               : trFill('library.lossless_count', {
-                  'count': '${library.losslessTracks.length}',
+                  'count': '${summary.losslessCount}',
                 })),
       style: style,
     );
@@ -245,11 +246,10 @@ class _SortBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final n = ref.read(libraryProvider.notifier);
     final cs = Theme.of(context).colorScheme;
-    final formats = distinctLibraryFormats(library.tracks);
+    final summary = ref.watch(librarySummaryProvider);
+    final formats = summary.formats;
     final showFormats = formats.length > 1;
-    final showDepth =
-        libraryHasCdBitDepth(library.tracks) &&
-        libraryHasHiBitDepth(library.tracks);
+    final showDepth = summary.hasCdDepth && summary.hasHiDepth;
 
     return SizedBox(
       height: 36,
@@ -347,11 +347,10 @@ class _M3SortBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final n = ref.read(libraryProvider.notifier);
     final theme = Theme.of(context);
-    final formats = distinctLibraryFormats(library.tracks);
+    final summary = ref.watch(librarySummaryProvider);
+    final formats = summary.formats;
     final showFormats = formats.length > 1;
-    final showDepth =
-        libraryHasCdBitDepth(library.tracks) &&
-        libraryHasHiBitDepth(library.tracks);
+    final showDepth = summary.hasCdDepth && summary.hasHiDepth;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

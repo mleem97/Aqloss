@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -194,32 +196,49 @@ Future<File> _appFile(String name) async {
   return File('${dir.path}/$name');
 }
 
+List<Track> _decodeTracks(String raw) {
+  final list = jsonDecode(raw) as List<dynamic>;
+  return list
+      .map((e) {
+        try {
+          return Track.fromJson(e as Map<String, dynamic>);
+        } catch (_) {
+          return null;
+        }
+      })
+      .whereType<Track>()
+      .toList();
+}
+
 Future<List<Track>> _loadCache() async {
   try {
     final file = await _appFile(_kCacheFile);
     if (!await file.exists()) return [];
-    final list = jsonDecode(await file.readAsString()) as List<dynamic>;
-    return list
-        .map((e) {
-          try {
-            return Track.fromJson(e as Map<String, dynamic>);
-          } catch (_) {
-            return null;
-          }
-        })
-        .whereType<Track>()
-        .toList();
+    // Parsing 40k+ tracks on the UI isolate froze the first frames.
+    return await compute(_decodeTracks, await file.readAsString());
   } catch (_) {
     return [];
   }
 }
 
+// Encode cooperatively so a big library does not block the frame loop.
+Future<String> _encodeTracksCooperative(List<Track> tracks) async {
+  final buffer = StringBuffer('[');
+  for (var i = 0; i < tracks.length; i++) {
+    if (i > 0) buffer.write(',');
+    buffer.write(jsonEncode(tracks[i].toJson()));
+    if (i % 1000 == 999) {
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
+  buffer.write(']');
+  return buffer.toString();
+}
+
 Future<void> _writeCache(List<Track> tracks) async {
   try {
     final file = await _appFile(_kCacheFile);
-    await file.writeAsString(
-      jsonEncode(tracks.map((t) => t.toJson()).toList()),
-    );
+    await file.writeAsString(await _encodeTracksCooperative(tracks));
   } catch (_) {}
 }
 
@@ -408,14 +427,17 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
       // rescan after adding a few files stays fast.
       final stats = await _loadFileStats();
       final cachedByPath = {for (final t in state.tracks) t.path: t};
+      var lastReported = 0;
       final (tracks, newStats) = await _readTracks(
         allPaths,
         cached: cachedByPath,
         stats: stats,
         onProgress: (done, total) {
-          if (mounted) {
-            state = state.copyWith(scanDone: done, scanTotal: total);
-          }
+          // Rebuilding the UI for every 8 files is what made big scans
+          // unusable; a few updates per thousand files is plenty.
+          if (!mounted || (done != total && done - lastReported < 500)) return;
+          lastReported = done;
+          state = state.copyWith(scanDone: done, scanTotal: total);
         },
       );
 
@@ -475,9 +497,15 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
     );
   }
 
+  Timer? _queryDebounce;
+
   void setQuery(String query) {
+    if (state.query == query) return;
     state = state.copyWith(query: query);
-    _applyFilter();
+    // Filtering copies the whole library to an isolate; don't do that for
+    // every keystroke on a 40k+ track library.
+    _queryDebounce?.cancel();
+    _queryDebounce = Timer(const Duration(milliseconds: 180), _applyFilter);
   }
 
   void setSortField(SortField f) {
@@ -544,6 +572,17 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
   }
 }
 
+Map<String, List<int>> _statFiles(List<String> paths) {
+  final out = <String, List<int>>{};
+  for (final path in paths) {
+    try {
+      final st = File(path).statSync();
+      out[path] = [st.modified.millisecondsSinceEpoch, st.size];
+    } catch (_) {}
+  }
+  return out;
+}
+
 Future<(List<Track>, Map<String, List<int>>)> _readTracks(
   List<String> paths, {
   Map<String, Track> cached = const {},
@@ -552,6 +591,11 @@ Future<(List<Track>, Map<String, List<int>>)> _readTracks(
 }) async {
   final tracks = <Track>[];
   final newStats = <String, List<int>>{};
+  // One isolate batch instead of 40k+ async stat round trips on the UI
+  // isolate, which alone made a large scan several seconds slower.
+  final signatures = paths.isEmpty
+      ? <String, List<int>>{}
+      : await compute(_statFiles, paths);
   for (var i = 0; i < paths.length; i += _kMetaConcurrency) {
     final end = i + _kMetaConcurrency > paths.length
         ? paths.length
@@ -559,13 +603,13 @@ Future<(List<Track>, Map<String, List<int>>)> _readTracks(
     final chunk = await Future.wait(
       paths.sublist(i, end).map((path) async {
         try {
-          final st = await File(path).stat();
-          final sig = [st.modified.millisecondsSinceEpoch, st.size];
-          newStats[path] = sig;
+          final sig = signatures[path];
+          if (sig != null) newStats[path] = sig;
           final old = stats[path];
           final hit = cached[path];
           if (hit != null &&
               old != null &&
+              sig != null &&
               old.length == 2 &&
               old[0] == sig[0] &&
               old[1] == sig[1]) {
@@ -586,3 +630,60 @@ Future<(List<Track>, Map<String, List<int>>)> _readTracks(
 final libraryProvider = StateNotifierProvider<LibraryNotifier, LibraryState>(
   (ref) => LibraryNotifier(),
 );
+
+/// Path to track lookup, rebuilt only when the library tracks change.
+final libraryTrackByPathProvider = Provider<Map<String, Track>>((ref) {
+  final tracks = ref.watch(libraryProvider.select((s) => s.tracks));
+  return {for (final t in tracks) t.path: t};
+});
+
+/// Aggregates over the whole library, computed once per track list change
+/// instead of on every widget rebuild.
+class LibrarySummary {
+  final int totalTracks;
+  final Duration totalDuration;
+  final int losslessCount;
+  final List<String> formats;
+  final bool hasCdDepth;
+  final bool hasHiDepth;
+
+  const LibrarySummary({
+    this.totalTracks = 0,
+    this.totalDuration = Duration.zero,
+    this.losslessCount = 0,
+    this.formats = const [],
+    this.hasCdDepth = false,
+    this.hasHiDepth = false,
+  });
+}
+
+LibrarySummary _summarizeLibrary(List<Track> tracks) {
+  var duration = Duration.zero;
+  var lossless = 0;
+  final formats = <String>{};
+  var cd = false;
+  var hi = false;
+  for (final t in tracks) {
+    duration += t.duration;
+    if (AudioFormat.fromExtension(t.format).isLossless) lossless++;
+    final f = t.format.trim();
+    if (f.isNotEmpty) formats.add(f.toUpperCase());
+    final bd = t.bitDepth;
+    if (bd == 16) cd = true;
+    if (bd != null && bd >= 24) hi = true;
+  }
+  final sorted = formats.toList()..sort();
+  return LibrarySummary(
+    totalTracks: tracks.length,
+    totalDuration: duration,
+    losslessCount: lossless,
+    formats: sorted,
+    hasCdDepth: cd,
+    hasHiDepth: hi,
+  );
+}
+
+final librarySummaryProvider = Provider<LibrarySummary>((ref) {
+  final tracks = ref.watch(libraryProvider.select((s) => s.tracks));
+  return _summarizeLibrary(tracks);
+});

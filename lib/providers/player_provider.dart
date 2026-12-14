@@ -6,6 +6,7 @@ import 'package:aqloss/services/scrobble_controller.dart';
 import 'package:aqloss/src/rust/api.dart' as backend;
 import 'package:aqloss/src/rust/lib.dart' as backend show PlaybackPosition;
 import 'package:aqloss/util/logger.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:aqloss/models/track.dart';
@@ -380,6 +381,16 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   Future<void> _saveVolume(double v) async =>
       (await SharedPreferences.getInstance()).setDouble(_kVolumeKey, v);
 
+  /// Checking 40k+ files synchronously froze the UI when playing from a big
+  /// library, so large lists are checked in an isolate.
+  Future<bool Function(String)> _existenceChecker(List<Track> tracks) async {
+    if (tracks.length <= 500) return (p) => File(p).existsSync();
+    final existing = (await compute(existingPathsOnDisk, [
+      for (final t in tracks) t.path,
+    ])).toSet();
+    return existing.contains;
+  }
+
   Future<void> loadWithQueue(
     Track track,
     List<Track> queue, {
@@ -388,7 +399,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     final pick = playableQueue(
       preferred: track,
       queue: queue,
-      exists: (p) => File(p).existsSync(),
+      exists: await _existenceChecker(queue),
       atIndex: atIndex,
     );
     if (pick == null) {
@@ -757,7 +768,10 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   Future<void> playNext(Track track) => playAllNext([track]);
 
   Future<void> playAllNext(List<Track> tracks) async {
-    final playable = keepExistingTracks(tracks, (p) => File(p).existsSync());
+    final playable = keepExistingTracks(
+      tracks,
+      await _existenceChecker(tracks),
+    );
     if (playable.isEmpty) return;
     if (state.currentTrack == null) {
       await loadWithQueue(playable.first, playable);
