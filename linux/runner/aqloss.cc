@@ -231,11 +231,6 @@ static void chrome_method_call(FlMethodChannel *, FlMethodCall *call,
     resp = FL_METHOD_RESPONSE(
         fl_method_success_response_new(fl_value_new_bool(decorated)));
   }
-  else if (strcmp(fl_method_call_get_name(call), "getDecorated") == 0)
-  {
-    resp = FL_METHOD_RESPONSE(
-        fl_method_success_response_new(fl_value_new_bool(self->native_chrome)));
-  }
   else
   {
     resp = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
@@ -647,7 +642,20 @@ static gboolean aqloss_local_command_line(GApplication *application,
 {
   Aqloss *self = AQLOSS_APP(application);
   gchar **args = *arguments;
-  self->dart_entrypoint_arguments = g_strdupv(args + 1);
+  self->native_chrome = read_native_chrome_pref();
+
+  // Tell Dart which frame the window is really created with, so the in-app
+  // title bar is never drawn on top of a native one.
+  g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  GPtrArray *dart_args = g_ptr_array_new_with_free_func(g_free);
+  for (gint i = 1; args[i] != nullptr; i++)
+    g_ptr_array_add(dart_args, g_strdup(args[i]));
+  g_ptr_array_add(dart_args,
+                   g_strdup(self->native_chrome ? "--window-chrome=native"
+                                                : "--window-chrome=custom"));
+  g_ptr_array_add(dart_args, nullptr);
+  self->dart_entrypoint_arguments = (gchar **)g_ptr_array_free(dart_args, FALSE);
+
   g_autoptr(GError) error = nullptr;
   if (!g_application_register(application, nullptr, &error))
   {

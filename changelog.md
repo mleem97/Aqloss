@@ -4,7 +4,7 @@ What changed in each Aqloss release, written for people who use the app.
 
 ---
 
-## [1.2.0]
+## [1.2.1]
 
 ### Added
 

@@ -25,7 +25,7 @@ void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final isDesktop = !Platform.isAndroid && !Platform.isIOS;
-  WindowChrome? actualChrome;
+  WindowChrome? runnerChrome;
 
   if (isDesktop) {
     await windowManager.ensureInitialized();
@@ -42,12 +42,14 @@ void main(List<String> args) async {
 
     final prefs = await SharedPreferences.getInstance();
     final windowChrome = storedWindowChrome(prefs);
-    // Never show both frames: if the runner already opened the window with
-    // the other mode, follow it for this session and store the preference for
-    // the next launch.
-    actualChrome = await actualWindowChrome();
-    _container.read(appliedWindowChromeProvider.notifier).state =
-        actualChrome ?? windowChrome;
+    // Never show both frames: the runner passes the frame it really created,
+    // which wins for this session. The preference is stored for next launch.
+    for (final arg in args) {
+      if (arg == '--window-chrome=native') runnerChrome = WindowChrome.native;
+      if (arg == '--window-chrome=custom') runnerChrome = WindowChrome.custom;
+    }
+    final appliedChrome = runnerChrome ?? windowChrome;
+    _container.read(appliedWindowChromeProvider.notifier).state = appliedChrome;
     if (Platform.isLinux) {
       await writeWindowChromePref(windowChrome);
     }
@@ -57,7 +59,7 @@ void main(List<String> args) async {
         size: const Size(1280, 720),
         minimumSize: const Size(800, 600),
         center: true,
-        titleBarStyle: Platform.isLinux && windowChrome == WindowChrome.native
+        titleBarStyle: Platform.isLinux && appliedChrome == WindowChrome.native
             ? TitleBarStyle.normal
             : TitleBarStyle.hidden,
         windowButtonVisibility: Platform.isMacOS ? false : null,
@@ -76,7 +78,7 @@ void main(List<String> args) async {
   await AqlossCore.init();
   await Logger.init();
   Logger.debugFrontend(
-    '[window_chrome] actual=$actualChrome applied='
+    '[window_chrome] runner=$runnerChrome applied='
     '${_container.read(appliedWindowChromeProvider)}',
   );
 
