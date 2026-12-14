@@ -542,4 +542,6 @@ const kEnglishCopy = <String, String>{
   'track.saved': 'Metadata saved',
   'track.save_failed': 'Could not save metadata',
   'track.album_artist': 'Album artist',
+  'folders.system_library': 'System library',
+  'folders.system_added': '{count} folders added',
 };

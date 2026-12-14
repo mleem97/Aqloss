@@ -368,12 +368,17 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
     await prefs.setStringList(_kFoldersKey, folders);
   }
 
-  Future<void> addFolder(String folderPath) async {
-    if (state.folders.contains(folderPath)) return;
-    final updated = [...state.folders, folderPath];
+  Future<void> addFolder(String folderPath) => addFolders([folderPath]);
+
+  Future<void> addFolders(List<String> paths) async {
+    final updated = [...state.folders];
+    for (final path in paths) {
+      if (!updated.contains(path)) updated.add(path);
+    }
+    if (updated.length == state.folders.length) return;
     state = state.copyWith(folders: updated, status: LibraryStatus.scanning);
     await _saveFolders(updated);
-    await IosFolderAccess.startAll([folderPath]);
+    await IosFolderAccess.startAll(paths);
     await _scanAll(updated);
   }
 

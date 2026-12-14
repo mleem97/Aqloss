@@ -517,5 +517,7 @@
   "track.save": "Salva",
   "track.saved": "Metadati salvati",
   "track.save_failed": "Impossibile salvare i metadati",
-  "track.album_artist": "Artista album"
+  "track.album_artist": "Artista album",
+  "folders.system_library": "Libreria di sistema",
+  "folders.system_added": "{count} cartelle aggiunte"
 }

@@ -518,5 +518,7 @@
   "track.save": "Simpan",
   "track.saved": "Metadata disimpan",
   "track.save_failed": "Tidak dapat menyimpan metadata",
-  "track.album_artist": "Artis album"
+  "track.album_artist": "Artis album",
+  "folders.system_library": "Pustaka sistem",
+  "folders.system_added": "{count} folder ditambahkan"
 }

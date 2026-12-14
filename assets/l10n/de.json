@@ -518,5 +518,7 @@
   "track.save": "Speichern",
   "track.saved": "Metadaten gespeichert",
   "track.save_failed": "Metadaten konnten nicht gespeichert werden",
-  "track.album_artist": "Album-Interpret"
+  "track.album_artist": "Album-Interpret",
+  "folders.system_library": "Systembibliothek",
+  "folders.system_added": "{count} Ordner hinzugefügt"
 }

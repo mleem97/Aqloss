@@ -36,6 +36,8 @@ import 'package:aqloss/util/support_links.dart';
 import 'package:aqloss/widgets/ui/ui_kit.dart';
 import 'package:aqloss/util/logger.dart';
 import 'package:aqloss/services/ios_folder_access.dart';
+import 'package:aqloss/services/system_music_library.dart';
+import 'package:aqloss/widgets/q_toast.dart';
 import 'package:open_file/open_file.dart';
 
 // Top-level page entries
@@ -834,6 +836,26 @@ class _MusicFoldersPane extends ConsumerWidget {
     return '…/${parts.sublist(parts.length - 2).join('/')}';
   }
 
+  Future<void> _addSystemLibrary(BuildContext context, WidgetRef ref) async {
+    final dirs = await SystemMusicLibrary.audioDirectories();
+    if (!context.mounted) return;
+    if (dirs == null) {
+      QToast.show(context, tr('folders.permission'));
+      return;
+    }
+    if (dirs.isEmpty) {
+      QToast.show(context, tr('folders.empty'));
+      return;
+    }
+    final before = ref.read(libraryProvider).folders.length;
+    await ref.read(libraryProvider.notifier).addFolders([
+      for (final dir in dirs) dir.path,
+    ]);
+    if (!context.mounted) return;
+    final added = ref.read(libraryProvider).folders.length - before;
+    QToast.show(context, trFill('folders.system_added', {'count': '$added'}));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
@@ -909,6 +931,15 @@ class _MusicFoldersPane extends ConsumerWidget {
               disabled: isScanning || folders.isEmpty,
               onTap: () => ref.read(libraryProvider.notifier).rescanAll(),
             ),
+            if (SystemMusicLibrary.isSupported) ...[
+              const SizedBox(width: 8),
+              _ActionButton(
+                icon: Icons.perm_media_outlined,
+                label: tr('folders.system_library'),
+                disabled: isScanning,
+                onTap: () => _addSystemLibrary(context, ref),
+              ),
+            ],
           ],
         ),
         if (Platform.isIOS) ...[

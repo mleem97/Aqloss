@@ -8,6 +8,7 @@ What changed in each Aqloss release, written for people who use the app.
 
 ### Added
 
+- [Frontend|Mobile] "System library" adds the folders Android already knows from MediaStore, and audio files can be opened with Aqloss
 - [Frontend|Mobile] The bottom navigation and the mini player are stacked in one column, so the toolbar can no longer cover the play buttons
 - [Frontend|Mobile] Desktop-only options (Discord presence, GPU preference, mini player) are hidden on Android and iOS
 - [Frontend] ListenBrainz tokens are verified when saved and the signed-in status stays visible

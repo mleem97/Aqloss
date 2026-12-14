@@ -72,6 +72,14 @@
                 <data android:scheme="content"
                       android:mimeType="application/x-aqloss-plugin"/>
             </intent-filter>
+
+            <intent-filter android:label="Open with Aqloss">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content" android:mimeType="audio/*"/>
+                <data android:scheme="file" android:mimeType="audio/*"/>
+            </intent-filter>
         </activity>
 
         <service

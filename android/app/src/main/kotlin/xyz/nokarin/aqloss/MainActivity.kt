@@ -21,6 +21,7 @@ class MainActivity : FlutterActivity() {
         initAudioContext(applicationContext)
         MediaControlsPlugin.register(this, flutterEngine.dartExecutor.binaryMessenger)
         AudioRoutePlugin.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        MediaLibraryPlugin.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
 
         flutterFileChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
