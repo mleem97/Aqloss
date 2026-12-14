@@ -407,8 +407,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
       final end = math.min(idx + _kVerifyWindow, queue.length);
       var start = -1;
       for (var i = idx; i < end; i++) {
-        if (File(queue[i].path).existsSync())
-        {
+        if (File(queue[i].path).existsSync()) {
           start = i;
           break;
         }
