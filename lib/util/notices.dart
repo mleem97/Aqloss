@@ -34,6 +34,8 @@ const kAndroidFolderUnusableMessage = 'folders.android_unusable';
 
 const kIosMusicFolderHint = 'folders.ios_hint';
 
+const kWindowChromeRestartMessage = 'display.window_chrome_restart';
+
 const kNightlyBuildTitle = 'updates.nightly';
 
 const kNightlyBuildMessage = 'updates.nightly_body';

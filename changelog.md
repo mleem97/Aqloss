@@ -8,7 +8,7 @@ What changed in each Aqloss release, written for people who use the app.
 
 ### Added
 
-- [Frontend|Linux] A window frame setting: Native uses the KDE or GNOME title bar, Custom keeps the Aqloss title bar over a frameless window
+- [Frontend|Linux] A window frame setting: Native uses the KDE or GNOME title bar, Custom keeps the Aqloss title bar over a frameless window. Changing it applies after a restart
 - [Frontend|Linux] Resize grips around the frameless window, and the system window menu on right click in the Aqloss title bar
 - [Frontend|Linux] Opening an audio file with Aqloss from the file manager or the command line starts playback, and a second launch reuses the running window
 - [Linux] The desktop entry starts the right binary and is offered for common audio formats

@@ -329,6 +329,7 @@ const kEnglishCopy = <String, String>{
   'display.window_chrome_sub': 'Native uses the KDE or GNOME title bar. Custom draws the Aqloss title bar over a frameless window.',
   'display.window_chrome_native': 'Native',
   'display.window_chrome_custom': 'Custom',
+  'display.window_chrome_restart': 'Restart Aqloss to apply the window frame.',
   'display.tray': 'Close to tray',
   'display.tray_sub': 'Closing the window keeps music playing. Quit from the tray icon to exit.',
   'display.art': 'Album art background',

@@ -23,6 +23,7 @@ import 'package:aqloss/providers/audio_device_provider.dart';
 import 'package:aqloss/providers/library_provider.dart';
 import 'package:aqloss/providers/playlist_provider.dart';
 import 'package:aqloss/providers/settings_provider.dart';
+import 'package:aqloss/providers/window_chrome_provider.dart';
 import 'package:aqloss/services/settings_backup_service.dart';
 import 'package:aqloss/theme/aqloss_tokens.dart';
 import 'package:aqloss/theme/ui_framework.dart';
@@ -1542,8 +1543,14 @@ class _DisplayPane extends ConsumerWidget {
                   tr('display.window_chrome_custom'),
                 ],
                 selected: s.windowChrome.index,
-                onChanged: (i) =>
-                    n.setWindowChrome(WindowChrome.values[i]),
+                onChanged: (i) {
+                  final chrome = WindowChrome.values[i];
+                  n.setWindowChrome(chrome);
+                  writeWindowChromePref(chrome);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(tr(kWindowChromeRestartMessage))),
+                  );
+                },
               ),
             ],
             if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) ...[

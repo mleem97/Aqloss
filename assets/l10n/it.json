@@ -367,6 +367,7 @@
   "display.window_chrome_sub": "Native usa la barra del titolo di KDE o GNOME. Custom disegna la barra del titolo di Aqloss su una finestra senza cornice.",
   "display.window_chrome_native": "Native",
   "display.window_chrome_custom": "Custom",
+  "display.window_chrome_restart": "Riavvia Aqloss per applicare la cornice della finestra.",
   "display.tray": "Chiudi nella tray",
   "display.tray_sub": "Chiudere la finestra mantiene la musica in riproduzione. Esci dall'icona della tray per uscire.",
   "display.art": "Sfondo copertina album",

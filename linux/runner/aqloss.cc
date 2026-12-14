@@ -4,6 +4,9 @@
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
 #endif
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/gdkwayland.h>
+#endif
 
 #include "flutter/generated_plugin_registrant.h"
 #include "desktop_multi_window/desktop_multi_window_plugin.h"
@@ -193,6 +196,22 @@ static gboolean on_window_state(GtkWidget *widget, GdkEventWindowState *,
 
 static void set_transparent(GtkWindow *win, FlView *fl_view);
 
+static void apply_native_chrome(Aqloss *self, gboolean decorated)
+{
+  gboolean changed = self->native_chrome != decorated;
+  self->native_chrome = decorated;
+  if (!self->window || !changed)
+    return;
+
+  // KWin/GNOME keep the decoration negotiated at map time, so a live toggle
+  // only takes full effect on the next launch. The setting is applied at
+  // startup by reading the saved mode in aqloss_activate.
+  gtk_window_set_decorated(self->window, decorated);
+  if (!decorated && self->view)
+    set_transparent(self->window, self->view);
+  gtk_widget_queue_draw(GTK_WIDGET(self->window));
+}
+
 static void chrome_method_call(FlMethodChannel *, FlMethodCall *call,
                                gpointer ud)
 {
@@ -208,14 +227,7 @@ static void chrome_method_call(FlMethodChannel *, FlMethodCall *call,
     FlValue *args = fl_method_call_get_args(call);
     gboolean decorated =
         fl_value_get_type(args) == FL_VALUE_TYPE_BOOL && fl_value_get_bool(args);
-    self->native_chrome = decorated;
-    if (self->window)
-    {
-      gtk_window_set_decorated(self->window, decorated);
-      if (!decorated && self->view)
-        set_transparent(self->window, self->view);
-      gtk_widget_queue_draw(GTK_WIDGET(self->window));
-    }
+    apply_native_chrome(self, decorated);
     resp = FL_METHOD_RESPONSE(
         fl_method_success_response_new(fl_value_new_bool(decorated)));
   }

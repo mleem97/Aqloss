@@ -128,14 +128,7 @@ class _AqlossAppState extends ConsumerState<AqlossApp>
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
-    ref.listen<SettingsState>(settingsProvider, (previous, next) {
-      // Also run once when settings finish loading: the GTK runner may have
-      // started with a different chrome mode than the stored preference.
-      final loadedNow = previous?.loaded != true && next.loaded;
-      if (loadedNow || previous?.windowChrome != next.windowChrome) {
-        applyWindowChrome(next.windowChrome);
-      }
-    });
+    final appliedChrome = ref.watch(appliedWindowChromeProvider);
     final catalog =
         ref.watch(l10nCatalogProvider).asData?.value ?? L10nCatalog.empty;
     final language = resolveLanguage(
@@ -153,9 +146,7 @@ class _AqlossAppState extends ConsumerState<AqlossApp>
     final linuxFlush =
         _isLinux && (ref.watch(windowFlushProvider) || _isMaximize);
     final isWindowedLinux =
-        _isLinux &&
-        settings.windowChrome == WindowChrome.custom &&
-        !linuxFlush;
+        _isLinux && appliedChrome == WindowChrome.custom && !linuxFlush;
 
     Color? accent;
     if (settings.accentMode != AccentMode.off) {

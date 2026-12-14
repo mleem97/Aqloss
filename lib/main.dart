@@ -41,6 +41,7 @@ void main(List<String> args) async {
 
     final prefs = await SharedPreferences.getInstance();
     final windowChrome = storedWindowChrome(prefs);
+    _container.read(appliedWindowChromeProvider.notifier).state = windowChrome;
     if (Platform.isLinux) {
       await writeWindowChromePref(windowChrome);
     }

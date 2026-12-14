@@ -10,6 +10,7 @@ import 'package:aqloss/providers/player_provider.dart';
 import 'package:aqloss/providers/playlist_provider.dart';
 import 'package:aqloss/providers/settings_provider.dart';
 import 'package:aqloss/providers/library_nav_provider.dart';
+import 'package:aqloss/providers/window_chrome_provider.dart';
 import 'package:aqloss/theme/aqloss_tokens.dart';
 import 'package:aqloss/widgets/ui/app_shell.dart';
 import 'package:aqloss/theme/ui_framework.dart';
@@ -308,7 +309,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
               if (_isDesktop &&
                   showInAppTitleBar(
                     linux: Platform.isLinux,
-                    chrome: settings.windowChrome,
+                    chrome: ref.watch(appliedWindowChromeProvider),
                   ))
                 CustomTitleBar(isMaximized: _isMaximized),
               Expanded(

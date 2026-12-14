@@ -3,12 +3,17 @@ import 'dart:io';
 import 'package:aqloss/providers/settings_provider.dart' show WindowChrome;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:window_manager/window_manager.dart';
 
 const _channel = MethodChannel('xyz.nokarin.aqloss/window_chrome');
 
 // Linux tiled/maximized: no CSD inset
 final windowFlushProvider = StateProvider<bool>((ref) => false);
+
+/// The window frame the running window was created with. Changing the setting
+/// only takes effect after a restart, so the UI keeps using this value.
+final appliedWindowChromeProvider = StateProvider<WindowChrome>(
+  (ref) => WindowChrome.custom,
+);
 
 void bindWindowChromeChannel(void Function(bool flush) onFlush) {
   if (!Platform.isLinux) return;
@@ -50,17 +55,4 @@ Future<void> writeWindowChromePref(WindowChrome chrome) async {
   }
 }
 
-/// Applies the mode to the live window (Linux only).
-Future<void> applyWindowChrome(WindowChrome chrome) async {
-  if (!Platform.isLinux) return;
-  await writeWindowChromePref(chrome);
-  final native = chrome == WindowChrome.native;
-  try {
-    await _channel.invokeMethod('setDecorated', native);
-  } catch (_) {}
-  try {
-    await windowManager.setTitleBarStyle(
-      native ? TitleBarStyle.normal : TitleBarStyle.hidden,
-    );
-  } catch (_) {}
-}
+

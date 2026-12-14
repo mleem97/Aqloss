@@ -369,6 +369,7 @@
   "display.window_chrome_sub": "Native memakai bilah judul KDE atau GNOME. Custom menggambar bilah judul Aqloss pada jendela tanpa bingkai.",
   "display.window_chrome_native": "Native",
   "display.window_chrome_custom": "Custom",
+  "display.window_chrome_restart": "Mulai ulang Aqloss untuk menerapkan bingkai jendela.",
   "display.tray": "Tutup ke baki",
   "display.tray_sub": "Menutup jendela tetap memutar musik. Keluar dari ikon baki untuk berhenti.",
   "display.art": "Latar sampul album",
