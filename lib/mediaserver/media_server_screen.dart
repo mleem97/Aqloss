@@ -13,16 +13,69 @@ class MediaServerScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(mediaServerProvider);
+    final cs = Theme.of(context).colorScheme;
+    if (MediaQuery.sizeOf(context).width < 700) {
+      // Phones: one pane with an instance selector instead of the sidebar.
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 4, 2),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.dns_outlined,
+                  size: 16,
+                  color: cs.onSurface.withValues(alpha: 0.4),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    underline: const SizedBox.shrink(),
+                    value: state.selectedId,
+                    hint: Text(tr('mediaserver.title')),
+                    items: [
+                      for (final instance in state.instances)
+                        DropdownMenuItem(
+                          value: instance.id,
+                          child: Text(
+                            instance.name.isEmpty
+                                ? instance.url
+                                : instance.name,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (id) {
+                      if (id != null) {
+                        ref
+                            .read(mediaServerProvider.notifier)
+                            .selectInstance(id);
+                      }
+                    },
+                  ),
+                ),
+                IconButton(
+                  tooltip: tr('mediaserver.add'),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => const _AddInstanceDialog(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.3)),
+          Expanded(child: _ContentPane(state: state)),
+        ],
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(width: 300, child: _InstancePanel(state: state)),
-        Container(
-          width: 1,
-          color: Theme.of(
-            context,
-          ).colorScheme.outlineVariant.withValues(alpha: 0.3),
-        ),
+        Container(width: 1, color: cs.outlineVariant.withValues(alpha: 0.3)),
         Expanded(child: _ContentPane(state: state)),
       ],
     );
