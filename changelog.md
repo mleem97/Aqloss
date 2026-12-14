@@ -8,6 +8,8 @@ What changed in each Aqloss release, written for people who use the app.
 
 ### Added
 
+- [Frontend] ListenBrainz tokens are verified when saved and the signed-in status stays visible
+- [Frontend] Lua source plugins in the media server screen (installable .aqx)
 - [Frontend] Media server browser: OpenSubsonic and Jellyfin/Emby instances, several servers side by side, with per-instance availability
 - [Frontend] Named colour schemes (Nord, Dracula, Gruvbox, Catppuccin, Tokyo Night, One Dark, Solarized, Monokai, Ubuntu) and the system accent colour on Linux, Windows and macOS
 - [Frontend] Complete German translation

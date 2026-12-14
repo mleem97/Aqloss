@@ -1,0 +1,10 @@
+{
+  "id": "xyz.mleem.mediaserver",
+  "name": "Media Server (Jellyfin)",
+  "version": "1.0.0",
+  "author": "mleem",
+  "description": "Browse and stream from Jellyfin/Emby through the Aqloss media server screen.",
+  "type": "lua",
+  "permissions": ["network"],
+  "min_aqloss_version": "1.3.0"
+}

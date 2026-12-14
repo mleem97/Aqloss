@@ -15,8 +15,6 @@ class ListenBrainzAuthRow extends ConsumerStatefulWidget {
 }
 
 class _ListenBrainzAuthRowState extends ConsumerState<ListenBrainzAuthRow> {
-  bool _loading = false;
-
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(settingsProvider);
@@ -26,7 +24,7 @@ class _ListenBrainzAuthRowState extends ConsumerState<ListenBrainzAuthRow> {
     final aq = context.aq;
     final onSurface = isM3 ? cs.onSurface : aq.onSurface;
     Color a(double v) => onSurface.withValues(alpha: v);
-    final hasToken = s.listenBrainzReady;
+    final hasToken = s.hasListenBrainzToken;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -63,16 +61,7 @@ class _ListenBrainzAuthRowState extends ConsumerState<ListenBrainzAuthRow> {
             ),
           ),
           const SizedBox(width: 8),
-          if (_loading)
-            SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 1.5,
-                color: a(0.38),
-              ),
-            )
-          else if (hasToken)
+          if (hasToken)
             GestureDetector(
               onTap: n.clearListenBrainz,
               child: _Chip(
@@ -97,14 +86,40 @@ class _ListenBrainzAuthRowState extends ConsumerState<ListenBrainzAuthRow> {
 
   Future<void> _showTokenDialog(BuildContext ctx, SettingsNotifier n) async {
     final tokenCtrl = TextEditingController();
+    var busy = false;
+    String? error;
+    StateSetter? dialogSetState;
 
     await showUiDialog<void>(
       context: ctx,
       title: tr('integrations.lb_token'),
-      content: TextField(
-        controller: tokenCtrl,
-        obscureText: true,
-        decoration: InputDecoration(hintText: tr('integrations.lb_user_token')),
+      content: StatefulBuilder(
+        builder: (context, setDialogState) {
+          dialogSetState = setDialogState;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: tokenCtrl,
+                obscureText: true,
+                enabled: !busy,
+                decoration: InputDecoration(
+                  hintText: tr('integrations.lb_user_token'),
+                  errorText: error,
+                ),
+              ),
+              if (busy)
+                const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 1.5),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
       actions: [
         TextButton(
@@ -113,25 +128,32 @@ class _ListenBrainzAuthRowState extends ConsumerState<ListenBrainzAuthRow> {
         ),
         TextButton(
           onPressed: () async {
-            Navigator.pop(ctx);
-            setState(() => _loading = true);
-            final user = await ListenBrainzService.validateToken(
-              tokenCtrl.text,
-            );
-            if (!mounted) return;
-            setState(() => _loading = false);
-            if (user != null) {
-              n.setListenBrainzToken(tokenCtrl.text.trim(), username: user);
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(tr('integrations.lb_invalid'))),
-              );
+            final token = tokenCtrl.text.trim();
+            if (token.isEmpty) {
+              dialogSetState?.call(() => error = tr('integrations.lb_invalid'));
+              return;
             }
+            dialogSetState?.call(() {
+              busy = true;
+              error = null;
+            });
+            final user = await ListenBrainzService.validateToken(token);
+            if (!ctx.mounted) return;
+            if (user == null) {
+              dialogSetState?.call(() {
+                busy = false;
+                error = tr('integrations.lb_invalid');
+              });
+              return;
+            }
+            n.setListenBrainzToken(token, username: user);
+            Navigator.pop(ctx);
           },
           child: Text(tr('eq.save')),
         ),
       ],
     );
+    tokenCtrl.dispose();
   }
 }
 

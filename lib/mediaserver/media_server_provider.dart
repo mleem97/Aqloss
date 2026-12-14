@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:aqloss/mediaserver/jellyfin_source.dart';
 import 'package:aqloss/mediaserver/media_server_models.dart';
 import 'package:aqloss/mediaserver/media_server_source.dart';
+import 'package:aqloss/mediaserver/plugin_source.dart';
 import 'package:aqloss/mediaserver/subsonic_source.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +15,7 @@ MediaServerSource sourceFor(MediaServerInstance instance) =>
     switch (instance.kind) {
       MediaServerKind.subsonic => SubsonicSource(instance),
       MediaServerKind.jellyfin => JellyfinSource(instance),
+      MediaServerKind.plugin => PluginSource(instance),
     };
 
 class MediaServerState {
@@ -141,12 +143,23 @@ class MediaServerNotifier extends StateNotifier<MediaServerState> {
     required String url,
     required String username,
     required String password,
+    String? pluginId,
   }) async {
     state = state.copyWith(loading: true, clearError: true);
     final id = 'ms_${DateTime.now().microsecondsSinceEpoch}';
     try {
       late final MediaServerInstance instance;
-      if (kind == MediaServerKind.subsonic) {
+      if (kind == MediaServerKind.plugin) {
+        instance = MediaServerInstance(
+          id: id,
+          kind: kind,
+          name: name,
+          url: url,
+          username: username,
+          secret: password,
+          pluginId: pluginId,
+        );
+      } else if (kind == MediaServerKind.subsonic) {
         final salt = SubsonicSource.makeSalt();
         instance = MediaServerInstance(
           id: id,

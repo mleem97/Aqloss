@@ -9,6 +9,7 @@ import 'package:aqloss/providers/settings_provider.dart';
 import 'package:aqloss/services/audio_service.dart';
 import 'package:aqloss/services/folder_picker.dart';
 import 'package:aqloss/services/lastfm_service.dart';
+import 'package:aqloss/services/listenbrainz_service.dart';
 import 'package:aqloss/services/loved_sync.dart';
 import 'package:aqloss/services/notifier/media_control_service.dart';
 import 'package:aqloss/services/scrobble_controller.dart';
@@ -190,8 +191,25 @@ class _SettingsWatcherState extends ConsumerState<SettingsWatcher> {
     });
   }
 
+  bool _listenBrainzChecked = false;
+
   Future<void> _apply(SettingsState s) async {
     if (!s.loaded) return;
+
+    // A stored token without a user name is verified once and its status kept.
+    if (s.hasListenBrainzToken &&
+        (s.listenBrainzUsername ?? '').isEmpty &&
+        !_listenBrainzChecked) {
+      _listenBrainzChecked = true;
+      final token = s.listenBrainzToken!;
+      ListenBrainzService.validateToken(token).then((user) {
+        if (user != null) {
+          ref
+              .read(settingsProvider.notifier)
+              .setListenBrainzToken(token, username: user);
+        }
+      });
+    }
     final prev = _prev;
     _prev = s;
     _configureLoved(s);

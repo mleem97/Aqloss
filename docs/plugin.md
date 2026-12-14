@@ -86,6 +86,22 @@ Define global functions (not `local function`). Missing hooks are skipped silent
 
 Use `event.field or "fallback"` for optional fields.
 
+## Source plugins
+
+A Lua plugin can feed the Media servers screen by exporting these global
+functions. Each receives one table with the instance configuration (`url`,
+`username`, `password`, `name`) and returns JSON-serialisable values:
+
+| Function | Returns |
+| --- | --- |
+| `source_ping(cfg)` | `true` when the server answers |
+| `source_albums(cfg)` | list of `{id, name, artist, trackCount, coverUrl}` |
+| `source_tracks(cfg)` | list of `{id, title, artist, album, albumId, trackNumber, durationSecs, streamUrl, coverUrl}`; `cfg.albumId` selects the album |
+
+`aqloss.http_post` returns the response body on success, so plugins can log in
+to servers like Jellyfin. See [`plugins/xyz.mleem.mediaserver/`](../plugins/xyz.mleem.mediaserver/)
+for a complete example.
+
 ## Webhook plugins
 
 Set `"type": "webhook"` and `"webhook_url"`. Aqloss POSTs JSON like:

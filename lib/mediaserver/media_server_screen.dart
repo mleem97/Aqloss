@@ -1,6 +1,8 @@
 import 'package:aqloss/l10n/l10n.dart';
 import 'package:aqloss/mediaserver/media_server_models.dart';
 import 'package:aqloss/mediaserver/media_server_provider.dart';
+import 'package:aqloss/plugins/plugin_api.dart';
+import 'package:aqloss/plugins/plugin_registry.dart';
 import 'package:aqloss/providers/player_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -482,8 +484,15 @@ class _AddInstanceDialogState extends ConsumerState<_AddInstanceDialog> {
   final _user = TextEditingController();
   final _pass = TextEditingController();
   MediaServerKind _kind = MediaServerKind.subsonic;
+  String? _pluginId;
   bool _busy = false;
   String? _error;
+
+  List<PluginManifest> get _luaPlugins => PluginRegistry
+      .instance
+      .loadedManifests
+      .where((manifest) => manifest.type == PluginType.lua)
+      .toList();
 
   @override
   void dispose() {
@@ -508,6 +517,7 @@ class _AddInstanceDialogState extends ConsumerState<_AddInstanceDialog> {
           url: _url.text.trim(),
           username: _user.text.trim(),
           password: _pass.text,
+          pluginId: _pluginId,
         );
     if (!mounted) return;
     if (ok) {
@@ -541,6 +551,27 @@ class _AddInstanceDialogState extends ConsumerState<_AddInstanceDialog> {
                   setState(() => _kind = selection.first),
             ),
             const SizedBox(height: 14),
+            if (_kind == MediaServerKind.plugin) ...[
+              DropdownButtonFormField<String>(
+                initialValue: _pluginId,
+                decoration: InputDecoration(
+                  labelText: tr('plugins.install_title'),
+                  isDense: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                items: [
+                  for (final plugin in _luaPlugins)
+                    DropdownMenuItem(
+                      value: plugin.id,
+                      child: Text(plugin.name),
+                    ),
+                ],
+                onChanged: (value) => setState(() => _pluginId = value),
+              ),
+              const SizedBox(height: 10),
+            ],
             _field(_url, tr('mediaserver.url'), 'https://'),
             _field(_name, tr('mediaserver.name')),
             _field(_user, tr('mediaserver.username')),

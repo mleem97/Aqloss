@@ -211,10 +211,13 @@ impl PluginInstance {
                 }
 
                 match req.send(body) {
-                    Ok(resp) => Ok(resp.status() < StatusCode::from_u16(400).unwrap()),
+                    // The body is returned so plugins can read login responses.
+                    Ok(mut resp) => Ok(Some(
+                        resp.body_mut().read_to_string().unwrap_or_default(),
+                    )),
                     Err(e) => {
                         crate::logger::warn_plugin(format!("[plugin http_post] {e}"));
-                        Ok(false)
+                        Ok(None)
                     }
                 }
             })?,

@@ -60,17 +60,17 @@ abstract class CargoKitBuildTask extends DefaultTask {
         def rootProjectDir = project.rootProject.projectDir
 
         if (!Os.isFamily(Os.FAMILY_WINDOWS)) {
-            project.exec {
-                commandLine 'chmod', '+x', path
-            }
+            project.providers.exec {
+                commandLine 'chmod', '+x', path.toString()
+            }.result.get()
         }
 
-        project.exec {
-            executable path
+        project.providers.exec {
+            executable path.toString()
             args "build-gradle"
-            environment "CARGOKIT_ROOT_PROJECT_DIR", rootProjectDir
+            environment "CARGOKIT_ROOT_PROJECT_DIR", rootProjectDir.toString()
             environment "CARGOKIT_TOOL_TEMP_DIR", "${buildDir}/build_tool"
-            environment "CARGOKIT_MANIFEST_DIR", manifestDir
+            environment "CARGOKIT_MANIFEST_DIR", manifestDir.toString()
             environment "CARGOKIT_CONFIGURATION", buildMode
             environment "CARGOKIT_TARGET_TEMP_DIR", buildDir
             environment "CARGOKIT_OUTPUT_DIR", outputDir
@@ -80,7 +80,17 @@ abstract class CargoKitBuildTask extends DefaultTask {
             environment "CARGOKIT_MIN_SDK_VERSION", minSdkVersion
             environment "CARGOKIT_TARGET_PLATFORMS", targetPlatforms.join(",")
             environment "CARGOKIT_JAVA_HOME", System.properties['java.home']
-        }
+            // CMake based crates (libopus for Android) need the NDK and a
+            // findable Ninja; the Gradle daemon PATH does not always have it.
+            environment "ANDROID_NDK_HOME", new File(sdkDirectory, "ndk/${ndkVersion}").toString()
+            environment "ANDROID_NDK_ROOT", new File(sdkDirectory, "ndk/${ndkVersion}").toString()
+            def sdkNinja = new File(sdkDirectory, "cmake").listFiles()
+                ?.collect { new File(it, "bin/ninja") }
+                ?.findAll { it.exists() }
+                ?.sort { a, b -> b.path <=> a.path }
+                ?.find { true }
+            environment "CMAKE_MAKE_PROGRAM", sdkNinja != null ? sdkNinja.toString() : "ninja"
+        }.result.get()
     }
 }
 
@@ -165,7 +175,8 @@ class CargoKitPlugin implements Plugin<Project> {
                     ndkVersion = plugin.project.android.ndkVersion
                     sdkDirectory = plugin.project.android.sdkDirectory
                     minSdkVersion = plugin.project.android.defaultConfig.minSdkVersion.apiLevel as int
-                    compileSdkVersion = plugin.project.android.compileSdkVersion.substring(8) as int
+                    // compileSdkVersion can carry a minor version ("android-37.0").
+                    compileSdkVersion = plugin.project.android.compileSdkVersion.substring(8).tokenize(".")[0] as int
                     targetPlatforms = platforms
                     pluginFile = CargoKitPlugin.file
                 }

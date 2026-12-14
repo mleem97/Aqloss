@@ -265,10 +265,10 @@ class SettingsState {
 
   bool get scrobbleReady => scrobbleLastFm && lastFmSessionKey != null;
 
-  bool get listenBrainzReady =>
-      scrobbleListenBrainz &&
-      listenBrainzToken != null &&
-      listenBrainzToken!.trim().isNotEmpty;
+  bool get hasListenBrainzToken =>
+      listenBrainzToken != null && listenBrainzToken!.trim().isNotEmpty;
+
+  bool get listenBrainzReady => scrobbleListenBrainz && hasListenBrainzToken;
 
   // True if build-time key was injected via --dart-define
   bool get hasBuiltInKey => const String.fromEnvironment(

@@ -1,11 +1,12 @@
 import 'package:aqloss/models/track.dart';
 
-enum MediaServerKind { subsonic, jellyfin }
+enum MediaServerKind { subsonic, jellyfin, plugin }
 
 extension MediaServerKindLabel on MediaServerKind {
   String get label => switch (this) {
     MediaServerKind.subsonic => 'OpenSubsonic / Subsonic',
     MediaServerKind.jellyfin => 'Jellyfin / Emby',
+    MediaServerKind.plugin => 'Lua-Plugin',
   };
 }
 
@@ -25,6 +26,9 @@ class MediaServerInstance {
   /// Jellyfin only.
   final String? userId;
 
+  /// Plugin source only: the Lua plugin id.
+  final String? pluginId;
+
   /// Last known library size, shown while the instance is unreachable.
   final int knownAlbumCount;
   final int knownTrackCount;
@@ -38,6 +42,7 @@ class MediaServerInstance {
     this.secret,
     this.salt,
     this.userId,
+    this.pluginId,
     this.knownAlbumCount = 0,
     this.knownTrackCount = 0,
   });
@@ -49,6 +54,7 @@ class MediaServerInstance {
     String? secret,
     String? salt,
     String? userId,
+    String? pluginId,
     int? knownAlbumCount,
     int? knownTrackCount,
   }) => MediaServerInstance(
@@ -60,6 +66,7 @@ class MediaServerInstance {
     secret: secret ?? this.secret,
     salt: salt ?? this.salt,
     userId: userId ?? this.userId,
+    pluginId: pluginId ?? this.pluginId,
     knownAlbumCount: knownAlbumCount ?? this.knownAlbumCount,
     knownTrackCount: knownTrackCount ?? this.knownTrackCount,
   );
@@ -73,6 +80,7 @@ class MediaServerInstance {
     'secret': secret,
     'salt': salt,
     'userId': userId,
+    'pluginId': pluginId,
     'knownAlbumCount': knownAlbumCount,
     'knownTrackCount': knownTrackCount,
   };
@@ -90,6 +98,7 @@ class MediaServerInstance {
         secret: json['secret'] as String?,
         salt: json['salt'] as String?,
         userId: json['userId'] as String?,
+        pluginId: json['pluginId'] as String?,
         knownAlbumCount: (json['knownAlbumCount'] as num?)?.toInt() ?? 0,
         knownTrackCount: (json['knownTrackCount'] as num?)?.toInt() ?? 0,
       );
