@@ -4,11 +4,12 @@ What changed in each Aqloss release, written for people who use the app.
 
 ---
 
-## [1.2.2]
+## [1.2.3]
 
 ### Added
 
 - [Frontend] Complete German translation
+- [Frontend|Library] Rescans reuse metadata for unchanged files and show scan progress
 - [Frontend|Linux] Custom window frame no longer draws KWin's titlebar on top of the in-app one
 - [Frontend|Linux] A window frame setting: Native uses the KDE or GNOME title bar, Custom keeps the Aqloss title bar over a frameless window. Changing it applies after a restart
 - [Frontend|Linux] Resize grips around the frameless window, and the system window menu on right click in the Aqloss title bar

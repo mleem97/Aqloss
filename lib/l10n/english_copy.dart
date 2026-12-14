@@ -53,6 +53,7 @@ const kEnglishCopy = <String, String>{
   'library.empty': 'No music yet',
   'library.empty_hint': 'Add folders in Settings → Library',
   'library.scanning': 'Scanning…',
+  'library.scanning_progress': 'Scanning… {done} / {total}',
   'library.scanned': 'Scanned {count} tracks',
   'library.scan_failed': 'Library scan failed',
   'file_open.failed': 'Could not open this file.',

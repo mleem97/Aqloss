@@ -37,6 +37,8 @@ class LibraryState {
   final String? formatFilter;
   final BitDepthFilter bitDepthFilter;
   final int missingRemoved;
+  final int scanDone;
+  final int scanTotal;
 
   const LibraryState({
     this.tracks = const [],
@@ -51,6 +53,8 @@ class LibraryState {
     this.formatFilter,
     this.bitDepthFilter = BitDepthFilter.any,
     this.missingRemoved = 0,
+    this.scanDone = 0,
+    this.scanTotal = 0,
   }) : _cachedFiltered = cachedFiltered;
 
   List<Track> get filteredTracks => _cachedFiltered;
@@ -69,6 +73,8 @@ class LibraryState {
     bool clearFormatFilter = false,
     BitDepthFilter? bitDepthFilter,
     int? missingRemoved,
+    int? scanDone,
+    int? scanTotal,
   }) => LibraryState(
     tracks: tracks ?? this.tracks,
     cachedFiltered: cachedFiltered ?? _cachedFiltered,
@@ -84,6 +90,8 @@ class LibraryState {
         : (formatFilter ?? this.formatFilter),
     bitDepthFilter: bitDepthFilter ?? this.bitDepthFilter,
     missingRemoved: missingRemoved ?? this.missingRemoved,
+    scanDone: scanDone ?? this.scanDone,
+    scanTotal: scanTotal ?? this.scanTotal,
   );
 
   List<Track> get losslessTracks => tracks
@@ -178,6 +186,7 @@ Map<String, int> _collectDirMtimes(List<String> roots) {
 const _kFoldersKey = 'aqloss_music_folders';
 const _kCacheFile = 'aqloss_library_cache.v2.json';
 const _kMtimeFile = 'aqloss_library_mtimes.json';
+const _kStatsFile = 'aqloss_library_stats.json';
 const _kMetaConcurrency = 8;
 
 Future<File> _appFile(String name) async {
@@ -232,8 +241,33 @@ Future<void> _writeMtimeSnapshot(Map<String, int> snapshot) async {
   } catch (_) {}
 }
 
+Future<Map<String, List<int>>> _loadFileStats() async {
+  try {
+    final file = await _appFile(_kStatsFile);
+    if (!await file.exists()) return {};
+    final raw = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+    return {
+      for (final e in raw.entries)
+        if (e.value is List)
+          e.key: [
+            for (final v in e.value as List)
+              if (v is num) v.toInt(),
+          ],
+    };
+  } catch (_) {
+    return {};
+  }
+}
+
+Future<void> _writeFileStats(Map<String, List<int>> stats) async {
+  try {
+    final file = await _appFile(_kStatsFile);
+    await file.writeAsString(jsonEncode(stats));
+  } catch (_) {}
+}
+
 Future<void> _deletePersistedState() async {
-  for (final name in [_kCacheFile, _kMtimeFile]) {
+  for (final name in [_kCacheFile, _kMtimeFile, _kStatsFile]) {
     try {
       final file = await _appFile(name);
       if (await file.exists()) await file.delete();
@@ -349,6 +383,7 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
   }
 
   Future<void> _scanAll(List<String> folders, {bool background = false}) async {
+    if (mounted) state = state.copyWith(scanDone: 0, scanTotal: 0);
     await PluginRegistry.instance.dispatchLibraryScan(
       const LibraryScanEvent(phase: LibraryScanPhase.started),
     );
@@ -369,10 +404,27 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
           .where((p) => seen.add(p))
           .toList();
 
-      final tracks = await _readTracks(allPaths);
+      // Reuse metadata for files whose size and mtime did not change, so a
+      // rescan after adding a few files stays fast.
+      final stats = await _loadFileStats();
+      final cachedByPath = {for (final t in state.tracks) t.path: t};
+      final (tracks, newStats) = await _readTracks(
+        allPaths,
+        cached: cachedByPath,
+        stats: stats,
+        onProgress: (done, total) {
+          if (mounted) {
+            state = state.copyWith(scanDone: done, scanTotal: total);
+          }
+        },
+      );
 
       final snapshot = await compute(_collectDirMtimes, folders);
-      await Future.wait([_writeCache(tracks), _writeMtimeSnapshot(snapshot)]);
+      await Future.wait([
+        _writeCache(tracks),
+        _writeMtimeSnapshot(snapshot),
+        _writeFileStats(newStats),
+      ]);
 
       final filtered = await _rebuildFiltered(tracks, state);
       if (mounted) {
@@ -380,6 +432,8 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
           tracks: tracks,
           cachedFiltered: filtered,
           status: LibraryStatus.done,
+          scanDone: 0,
+          scanTotal: 0,
         );
       }
       await PluginRegistry.instance.dispatchLibraryScan(
@@ -490,8 +544,14 @@ class LibraryNotifier extends StateNotifier<LibraryState> {
   }
 }
 
-Future<List<Track>> _readTracks(List<String> paths) async {
+Future<(List<Track>, Map<String, List<int>>)> _readTracks(
+  List<String> paths, {
+  Map<String, Track> cached = const {},
+  Map<String, List<int>> stats = const {},
+  void Function(int done, int total)? onProgress,
+}) async {
   final tracks = <Track>[];
+  final newStats = <String, List<int>>{};
   for (var i = 0; i < paths.length; i += _kMetaConcurrency) {
     final end = i + _kMetaConcurrency > paths.length
         ? paths.length
@@ -499,6 +559,18 @@ Future<List<Track>> _readTracks(List<String> paths) async {
     final chunk = await Future.wait(
       paths.sublist(i, end).map((path) async {
         try {
+          final st = await File(path).stat();
+          final sig = [st.modified.millisecondsSinceEpoch, st.size];
+          newStats[path] = sig;
+          final old = stats[path];
+          final hit = cached[path];
+          if (hit != null &&
+              old != null &&
+              old.length == 2 &&
+              old[0] == sig[0] &&
+              old[1] == sig[1]) {
+            return hit;
+          }
           return trackFromInfo(await backend.readMetadata(path: path));
         } catch (_) {
           return null;
@@ -506,8 +578,9 @@ Future<List<Track>> _readTracks(List<String> paths) async {
       }),
     );
     tracks.addAll(chunk.whereType<Track>());
+    onProgress?.call(end, paths.length);
   }
-  return tracks;
+  return (tracks, newStats);
 }
 
 final libraryProvider = StateNotifierProvider<LibraryNotifier, LibraryState>(

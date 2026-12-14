@@ -56,6 +56,7 @@
   "library.empty": "Noch keine Musik",
   "library.empty_hint": "Ordner unter Einstellungen → Bibliothek hinzufügen",
   "library.scanning": "Scannen…",
+  "library.scanning_progress": "Scannen… {done} / {total}",
   "library.scanned": "{count} Titel gescannt",
   "library.scan_failed": "Bibliotheksscan fehlgeschlagen",
   "file_open.failed": "Diese Datei konnte nicht geöffnet werden.",

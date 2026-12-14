@@ -638,7 +638,12 @@ class _TrackListState extends ConsumerState<_TrackList> {
             QSpinner(size: 18, color: cs.onSurface.withValues(alpha: 0.24)),
             const SizedBox(height: 14),
             Text(
-              tr('library.scanning'),
+              widget.library.scanTotal > 0
+                  ? trFill('library.scanning_progress', {
+                      'done': '${widget.library.scanDone}',
+                      'total': '${widget.library.scanTotal}',
+                    })
+                  : tr('library.scanning'),
               style: TextStyle(
                 color: cs.onSurface.withValues(alpha: 0.24),
                 fontSize: 12,

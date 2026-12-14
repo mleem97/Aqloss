@@ -57,6 +57,7 @@
   "library.empty": "Belum ada musik",
   "library.empty_hint": "Tambah folder di Pengaturan → Pustaka",
   "library.scanning": "Memindai…",
+  "library.scanning_progress": "Memindai… {done} / {total}",
   "library.scanned": "{count} lagu dipindai",
   "library.scan_failed": "Pemindaian pustaka gagal",
   "file_open.failed": "Tidak dapat membuka berkas ini.",

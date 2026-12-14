@@ -55,6 +55,7 @@
   "library.empty": "Ancora nessuna musica",
   "library.empty_hint": "Aggiungi cartelle in Impostazioni → Libreria",
   "library.scanning": "Scansione in corso…",
+  "library.scanning_progress": "Scansione… {done} / {total}",
   "library.scanned": "Scansionati {count} brani",
   "library.scan_failed": "Scansione libreria fallita",
   "file_open.failed": "Impossibile aprire questo file.",
