@@ -4,6 +4,7 @@ import 'package:aqloss/plugins/plugin_api.dart';
 import 'package:aqloss/plugins/plugin_registry.dart';
 import 'package:aqloss/services/file_open_service.dart';
 import 'package:aqloss/services/tray_service.dart';
+import 'package:aqloss/theme/color_schemes.dart';
 import 'package:aqloss/theme/dynamic_scheme.dart';
 import 'package:aqloss/theme/material3_theme.dart';
 import 'package:aqloss/theme/standalone_theme.dart';
@@ -213,24 +214,33 @@ class _AqlossMaterialApp extends StatelessWidget {
     final isDesktop =
         Platform.isWindows || Platform.isLinux || Platform.isMacOS;
     final compactDesktop = useM3 && isDesktop;
+    final scheme = schemeFor(settings.themeScheme);
 
     final lightTheme = useM3
         ? buildMaterial3Theme(
             brightness: Brightness.light,
             dynamicScheme: settings.materialYou ? lightDynamic : null,
-            accent: accent,
+            accent: accent ?? scheme.accent,
             compactDesktop: compactDesktop,
           )
-        : buildStandaloneTheme(brightness: Brightness.light, accent: accent);
+        : buildStandaloneTheme(
+            brightness: Brightness.light,
+            accent: accent,
+            tokensOverride: scheme.tokensFor(Brightness.light),
+          );
 
     final darkTheme = useM3
         ? buildMaterial3Theme(
             brightness: Brightness.dark,
             dynamicScheme: settings.materialYou ? darkDynamic : null,
-            accent: accent,
+            accent: accent ?? scheme.accent,
             compactDesktop: compactDesktop,
           )
-        : buildStandaloneTheme(brightness: Brightness.dark, accent: accent);
+        : buildStandaloneTheme(
+            brightness: Brightness.dark,
+            accent: accent,
+            tokensOverride: scheme.tokensFor(Brightness.dark),
+          );
 
     return MaterialApp(
       color: Colors.transparent,

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aqloss/providers/settings_provider.dart';
 import 'package:aqloss/src/rust/api.dart' as backend;
+import 'package:aqloss/theme/system_accent.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 Future<Uint8List?> _decodeToRgba(Uint8List compressed) async {
@@ -78,7 +79,7 @@ Color? _dominantFromRgba(Uint8List rgba) {
       .toColor();
 }
 
-final accentColorProvider = StateProvider <Color?>((ref) => null);
+final accentColorProvider = StateProvider<Color?>((ref) => null);
 
 extension AccentX on WidgetRef {
   Color accentOrSurface(BuildContext context, {double alpha = 1.0}) {
@@ -99,6 +100,8 @@ Future<Color?> resolveAccentColor({
       return null;
     case AccentMode.custom:
       return customArgb != null ? Color(customArgb) : null;
+    case AccentMode.system:
+      return readSystemAccent();
     case AccentMode.auto:
       if (trackPath == null) return null;
       try {

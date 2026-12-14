@@ -1,6 +1,5 @@
 {
   "_name": "Bahasa Indonesia",
-
   "_sidebar": "",
   "sidebar.navigate": "NAVIGASI",
   "sidebar.now_playing": "Sedang Diputar",
@@ -35,7 +34,6 @@
   "sidebar.show": "Tampilkan Aqloss",
   "sidebar.quit": "Keluar",
   "sidebar.dismiss": "Tutup",
-
   "_library": "",
   "library.search": "Cari pustaka",
   "library.tracks": "{count} lagu",
@@ -63,7 +61,6 @@
   "file_open.failed": "Tidak dapat membuka berkas ini.",
   "library.unknown_artist": "Artis Tidak Dikenal",
   "library.unknown_album": "Album Tidak Dikenal",
-
   "_albums": "",
   "albums.search": "Cari album",
   "albums.count": "{count} album",
@@ -77,7 +74,6 @@
   "albums.title": "JUDUL",
   "albums.time": "WAKTU",
   "albums.singles": "Singel",
-
   "_artists": "",
   "artists.search": "Cari artis",
   "artists.count": "{count} artis",
@@ -86,7 +82,6 @@
   "artists.most_played": "paling sering diputar",
   "artists.empty": "Belum ada artis",
   "artists.empty_hint": "Tambah folder musik di Pengaturan untuk mulai.",
-
   "_history": "",
   "history.empty": "Belum ada putaran",
   "history.empty_hint": "Lagu yang kamu putar akan muncul di sini.",
@@ -112,7 +107,6 @@
   "history.oct": "Okt",
   "history.nov": "Nov",
   "history.dec": "Des",
-
   "_playlists": "",
   "playlists.new": "Playlist baru",
   "playlists.new_shortcut": "Playlist baru (Ctrl+N)",
@@ -135,7 +129,6 @@
   "playlists.import": "Impor playlist (.aqp)",
   "playlists.imported": "'{name}' diimpor",
   "playlists.import_failed": "Impor gagal: {error}",
-
   "_search": "",
   "search.open": "Buka pencarian",
   "search.tracks": "LAGU",
@@ -143,7 +136,6 @@
   "search.artists": "ARTIS",
   "search.empty": "Tidak ada hasil",
   "search.empty_query": "Tidak ada hasil untuk \"{query}\"",
-
   "_queue": "",
   "queue.search": "Cari antrean",
   "queue.no_matches": "Tidak ada yang cocok",
@@ -156,7 +148,6 @@
   "queue.added_tracks": "{count} lagu ditambahkan ke antrean",
   "queue.added_playlist": "Ditambahkan ke \"{name}\"",
   "queue.added_playlist_count": "{count} lagu ditambahkan ke \"{name}\"",
-
   "_player": "",
   "player.nothing": "Tidak ada yang diputar",
   "player.not_playing": "Tidak memutar",
@@ -188,7 +179,6 @@
   "player.failed": "Pemutaran gagal",
   "player.copy": "Salin yang sedang diputar",
   "player.copied": "Disalin ke papan klip",
-
   "_track": "",
   "track.info": "Info lagu",
   "track.show_album": "Tampilkan album",
@@ -209,7 +199,6 @@
   "track.path": "Path",
   "track.path_copied": "Path disalin",
   "track.copy_path": "Salin path",
-
   "_lyrics": "",
   "lyrics.title": "Lirik",
   "lyrics.hide": "Sembunyikan lirik",
@@ -219,7 +208,6 @@
   "lyrics.embedded": "Tersemat",
   "lyrics.lrc": "file .lrc",
   "lyrics.txt": "file .txt",
-
   "_sleep": "",
   "sleep.title": "Pengatur waktu tidur",
   "sleep.15": "15 menit",
@@ -230,12 +218,10 @@
   "sleep.end_label": "Tidur · akhir lagu",
   "sleep.time": "Tidur · {time}",
   "sleep.prefix": "Tidur · ",
-
   "_ab": "",
   "ab.title": "Loop A-B",
   "ab.set": "Loop A-B · A sudah diatur",
   "ab.on": "Loop A-B · aktif",
-
   "_eq": "",
   "eq.title": "Equalizer 10 pita",
   "eq.subtitle": "Gain per frekuensi ±12 dB dengan filter EQ peaking.",
@@ -254,7 +240,6 @@
   "eq.name_required": "Nama wajib diisi",
   "eq.builtin": "Nama itu milik preset bawaan",
   "eq.remove_first": "Hapus preset tersimpan terlebih dahulu",
-
   "_settings": "",
   "settings.blurb": "Pemutaran, pustaka, dan tampilan",
   "settings.preferences": "Preferensi Aqloss",
@@ -280,7 +265,6 @@
   "settings.support_sub": "Ko-fi, Trakteer, dan cara lain untuk membantu",
   "settings.about": "Tentang",
   "settings.about_sub": "Versi, log, dan cadangan",
-
   "_folders": "",
   "folders.empty": "Belum ada folder",
   "folders.empty_sentence": "Belum ada folder.",
@@ -293,7 +277,6 @@
   "folders.open_failed": "Folder itu tidak bisa dibuka",
   "folders.android_unusable": "Folder ini tidak bisa dipindai. Pilih folder di penyimpanan internal, misalnya Musik.",
   "folders.ios_hint": "Salin lagu ke Files, On My iPhone, Aqloss. Tambah Folder hanya untuk folder yang dipilih di Files.",
-
   "_output": "",
   "output.scanning": "Memindai perangkat audio…",
   "output.scan_failed": "Tidak bisa memindai: {error}",
@@ -308,7 +291,6 @@
   "output.alsa": "Eksklusif / bit-perfect hanya tersedia di perangkat ALSA (hw:). PipeWire dan output mixer lain tetap di mode bersama. Beralih ke eksklusif menjeda aplikasi lain di kartu suara.",
   "output.busy": "Tidak bisa membuka output eksklusif. Perangkat sedang dipakai aplikasi lain.",
   "output.switch_failed": "Tidak bisa mengganti perangkat output.",
-
   "_playback": "",
   "playback.exclusive": "Mode eksklusif aktif. Crossfade, ReplayGain, lewati senyap, dan kecepatan putar tidak bisa dipakai.",
   "playback.gapless": "Putar tanpa jeda",
@@ -331,7 +313,6 @@
   "playback.speed_sub": "Putar lebih cepat atau lebih lambat. Nada mengikuti kecepatan.",
   "playback.stop_after": "Berhenti setelah",
   "playback.stop_after_sub": "Berhenti otomatis setelah lagu atau album yang sedang diputar selesai.",
-
   "_dsp": "",
   "dsp.exclusive": "Mode eksklusif aktif. EQ, soft-clip, lebar stereo, dan tunda Haas tidak bisa dipakai.",
   "dsp.soft_clip": "Pembatas soft-clip",
@@ -340,7 +321,6 @@
   "dsp.width_sub": "Ekspansi M/S. Di bawah 1.0 mempersempit gambar; di atas 1.0 merenggangkan instrumen. 1.0 = mati.",
   "dsp.haas": "Tunda Haas",
   "dsp.haas_sub": "Tunda singkat di kanal kanan (0-25 ms) untuk kedalaman dan jarak depan-belakang.",
-
   "_display": "",
   "display.language": "Bahasa",
   "display.english": "Inggris",
@@ -390,11 +370,9 @@
   "display.accent": "Warna aksen",
   "display.accent_sub": "Mewarnai elemen yang bisa ditekan. Otomatis mengambil dari sampul album.",
   "display.reset": "Kembalikan semua ke bawaan",
-
   "_shortcuts": "",
   "shortcuts.app": "APLIKASI",
   "shortcuts.press": "Tekan tombol…",
-
   "_plugins": "",
   "plugins.count": "{count} plugin terpasang",
   "plugins.installing": "Memasang…",
@@ -426,7 +404,6 @@
   "plugins.unknown_error": "kesalahan tidak diketahui",
   "plugins.write_failed": "Tidak bisa menulis ke folder plugin.",
   "plugins.load_failed": "Plugin berhasil diekstrak tapi tidak bisa dimuat: {error}.",
-
   "_updates": "",
   "updates.installed": "Versi terpasang",
   "updates.unchecked": "Belum diperiksa",
@@ -444,7 +421,6 @@
   "updates.nightly": "Build nightly",
   "updates.nightly_body": "Ini build bergulir dari main. Fitur bisa belum selesai atau rusak. Pakai rilis GitHub atau Flathub kalau ingin yang stabil.",
   "updates.ok": "Oke",
-
   "_integrations": "",
   "integrations.none": "Tidak ada integrasi di platform ini.",
   "integrations.discord": "Discord Rich Presence",
@@ -488,7 +464,6 @@
   "integrations.lb_token": "Token ListenBrainz",
   "integrations.lb_user_token": "Token pengguna",
   "integrations.lb_invalid": "Token tidak valid.",
-
   "_support": "",
   "support.title": "Dukung proyek",
   "support.body": "Aqloss adalah perangkat lunak bebas. Kalau ingin membantu pengembangan, pilih platform di bawah.",
@@ -515,7 +490,6 @@
   "support.engine_value": "Rust · Symphonia",
   "support.backends": "Backend output",
   "support.backends_value": "CPAL · WASAPI",
-
   "_browser": "",
   "browser.cannot_open": "Tidak bisa membuka folder ini",
   "browser.missing": "Folder tidak ada",
@@ -523,5 +497,21 @@
   "browser.home": "Beranda",
   "browser.path": "Path folder",
   "browser.empty": "Tidak ada subfolder",
-  "browser.use": "Pakai folder ini"
+  "browser.use": "Pakai folder ini",
+  "mediaserver.title": "Server media",
+  "mediaserver.add": "Tambah server",
+  "mediaserver.kind": "Jenis",
+  "mediaserver.url": "URL server",
+  "mediaserver.username": "Nama pengguna",
+  "mediaserver.password": "Kata sandi atau kunci API",
+  "mediaserver.name": "Nama",
+  "mediaserver.unavailable": "{count} media tidak tersedia",
+  "mediaserver.empty": "Belum ada server ditambahkan",
+  "mediaserver.empty_hint": "Tambahkan Jellyfin, Emby, Navidrome, atau server media lain.",
+  "mediaserver.remove": "Hapus",
+  "mediaserver.offline": "Server tidak dapat dihubungi",
+  "mediaserver.unauthorized": "Gagal masuk",
+  "mediaserver.jellyfin_hint": "Biarkan nama pengguna kosong untuk memakai kunci API.",
+  "display.scheme": "Skema warna",
+  "display.scheme_sub": "Palet untuk antarmuka. Skema terinspirasi terminal berfungsi di setiap platform."
 }

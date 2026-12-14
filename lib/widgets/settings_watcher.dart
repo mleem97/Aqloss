@@ -174,7 +174,7 @@ class _SettingsWatcherState extends ConsumerState<SettingsWatcher> {
       return;
     }
 
-    final modeChanged = _prevAccentMode != AccentMode.auto;
+    final modeChanged = _prevAccentMode != mode;
     final pathChanged = path != _prevAccentPath;
     if (!modeChanged && !pathChanged) return;
 

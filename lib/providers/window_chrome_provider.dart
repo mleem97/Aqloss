@@ -54,5 +54,3 @@ Future<void> writeWindowChromePref(WindowChrome chrome) async {
     // A read-only data dir just means the next launch starts with the old mode.
   }
 }
-
-

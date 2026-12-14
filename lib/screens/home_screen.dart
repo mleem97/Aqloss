@@ -31,6 +31,7 @@ import 'package:aqloss/widgets/queue_panel.dart';
 import 'package:aqloss/widgets/global_search.dart';
 import 'package:aqloss/ui/m3/shell/m3_desktop_nav.dart';
 import 'package:aqloss/widgets/ui/floating_nav_bar.dart';
+import 'package:aqloss/mediaserver/media_server_screen.dart';
 
 const _kSidebarCollapsed = 'aqloss_sidebar_collapsed';
 
@@ -92,6 +93,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener {
     if (_route == 3) return const SettingsScreen();
     if (_route == 4) return const HistoryScreen();
     if (_route == 5) return const ArtistsScreen();
+    if (_route == 6) return const MediaServerScreen();
 
     final playlists = ref.read(playlistProvider);
     final idx = _route - 10;

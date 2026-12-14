@@ -91,7 +91,7 @@ enum AppStyle { legacy, islands }
 /// in-app title bar over a frameless window.
 enum WindowChrome { native, custom }
 
-enum AccentMode { off, auto, custom }
+enum AccentMode { off, auto, custom, system }
 
 enum LibraryViewMode { detail, grid }
 
@@ -134,6 +134,7 @@ const _kShowAlbumArtBg = 'aqloss_album_art_bg';
 const _kSpectrumEnabled = 'aqloss_spectrum';
 const _kSpectrumStyle = 'aqloss_spectrum_style';
 const _kAccentMode = 'aqloss_accent_mode';
+const _kThemeScheme = 'aqloss_theme_scheme';
 const _kAccentColor = 'aqloss_accent_color';
 const _kStereoWidth = 'aqloss_stereo_width';
 const _kHaasMs = 'aqloss_haas_ms';
@@ -142,7 +143,8 @@ const _kMaterialYou = 'aqloss_material_you';
 const _kHwAccel = 'aqloss_hw_accel';
 const _kCloseToTray = 'aqloss_close_to_tray';
 const _kReduceMotion = 'aqloss_reduce_motion';
-const _kShowTitleBar = 'aqloss_show_titlebar'; // legacy, migrated to _kWindowChrome
+const _kShowTitleBar =
+    'aqloss_show_titlebar'; // legacy, migrated to _kWindowChrome
 const _kWindowChrome = 'aqloss_window_chrome';
 const _kLanguage = 'aqloss_language';
 
@@ -195,6 +197,7 @@ class SettingsState {
   final String? listenBrainzToken;
   final String? listenBrainzUsername;
   final AccentMode accentMode;
+  final String themeScheme;
   final int? accentColor;
   final double stereoWidth;
   final double haasMs;
@@ -242,6 +245,7 @@ class SettingsState {
     this.listenBrainzToken,
     this.listenBrainzUsername,
     this.accentMode = AccentMode.off,
+    this.themeScheme = 'aqloss',
     this.accentColor,
     this.stereoWidth = 1.0,
     this.haasMs = 0.0,
@@ -327,6 +331,7 @@ class SettingsState {
     String? listenBrainzUsername,
     bool clearListenBrainz = false,
     AccentMode? accentMode,
+    String? themeScheme,
     int? accentColor,
     bool clearAccentColor = false,
     double? stereoWidth,
@@ -383,6 +388,7 @@ class SettingsState {
         ? null
         : (listenBrainzUsername ?? this.listenBrainzUsername),
     accentMode: accentMode ?? this.accentMode,
+    themeScheme: themeScheme ?? this.themeScheme,
     accentColor: clearAccentColor ? null : (accentColor ?? this.accentColor),
     stereoWidth: stereoWidth ?? this.stereoWidth,
     haasMs: haasMs ?? this.haasMs,
@@ -464,7 +470,12 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
       scrobbleListenBrainz: p.getBool(_kScrobbleListenBrainz) ?? false,
       listenBrainzToken: p.getString(_kListenBrainzToken),
       listenBrainzUsername: p.getString(_kListenBrainzUser),
-      accentMode: AccentMode.values[(p.getInt(_kAccentMode) ?? 0).clamp(0, 2)],
+      accentMode:
+          AccentMode.values[(p.getInt(_kAccentMode) ?? 0).clamp(
+            0,
+            AccentMode.values.length - 1,
+          )],
+      themeScheme: p.getString(_kThemeScheme) ?? 'aqloss',
       accentColor: p.getInt(_kAccentColor),
       stereoWidth: (p.getDouble(_kStereoWidth) ?? 1.0).clamp(0.0, 2.0),
       haasMs: (p.getDouble(_kHaasMs) ?? 0.0).clamp(0.0, 25.0),
@@ -533,6 +544,7 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
           ? p.setString(_kListenBrainzUser, state.listenBrainzUsername!)
           : p.remove(_kListenBrainzUser),
       p.setInt(_kAccentMode, state.accentMode.index),
+      p.setString(_kThemeScheme, state.themeScheme),
       state.accentColor != null
           ? p.setInt(_kAccentColor, state.accentColor!)
           : p.remove(_kAccentColor),
@@ -757,6 +769,11 @@ class SettingsNotifier extends StateNotifier<SettingsState> {
 
   void clearListenBrainz() {
     state = state.copyWith(clearListenBrainz: true);
+    _save();
+  }
+
+  void setThemeScheme(String id) {
+    state = state.copyWith(themeScheme: id);
     _save();
   }
 

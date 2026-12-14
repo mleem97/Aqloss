@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 ThemeData buildStandaloneTheme({
   required Brightness brightness,
   Color? accent,
+  AqlossTokens? tokensOverride,
 }) {
-  final tokens = brightness == Brightness.dark
-      ? AqlossTokens.dark
-      : AqlossTokens.light;
+  final tokens =
+      tokensOverride ??
+      (brightness == Brightness.dark ? AqlossTokens.dark : AqlossTokens.light);
   final primary = accent ?? tokens.primary;
   final onPrimary = accent != null ? Colors.white : tokens.onSurface;
 

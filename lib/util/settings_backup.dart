@@ -63,6 +63,7 @@ Map<String, dynamic> settingsToJson(SettingsState s) => {
   'listenBrainzToken': s.listenBrainzToken,
   'listenBrainzUsername': s.listenBrainzUsername,
   'accentMode': s.accentMode.name,
+  'themeScheme': s.themeScheme,
   'accentColor': s.accentColor,
   'stereoWidth': s.stereoWidth,
   'haasMs': s.haasMs,
@@ -170,6 +171,7 @@ SettingsState settingsFromJson(
     listenBrainzUsername: json['listenBrainzUsername'] as String?,
     accentMode:
         enumByName(AccentMode.values, json['accentMode']) ?? AccentMode.off,
+    themeScheme: json['themeScheme'] as String? ?? 'aqloss',
     accentColor: (json['accentColor'] as num?)?.toInt(),
     stereoWidth: ((json['stereoWidth'] as num?)?.toDouble() ?? 1.0).clamp(
       0.0,

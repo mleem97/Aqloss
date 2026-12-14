@@ -223,6 +223,14 @@ class _M3DesktopNavState extends ConsumerState<M3DesktopNav>
                 collapsed: collapsed,
                 onTap: () => widget.onSelect(M3Route.history),
               ),
+              _NavDest(
+                icon: Icons.dns_outlined,
+                selectedIcon: Icons.dns_rounded,
+                label: M3Route.titleFor(M3Route.mediaServers),
+                selected: widget.route == M3Route.mediaServers,
+                collapsed: collapsed,
+                onTap: () => widget.onSelect(M3Route.mediaServers),
+              ),
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   collapsed ? 8 : 16,

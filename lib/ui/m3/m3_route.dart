@@ -7,6 +7,7 @@ abstract final class M3Route {
   static const settings = 3;
   static const history = 4;
   static const artists = 5;
+  static const mediaServers = 6;
   static const playlistBase = 10;
 
   static int? railIndexFor(int route) {
@@ -39,6 +40,7 @@ abstract final class M3Route {
     settings => tr('sidebar.settings'),
     history => tr('sidebar.history'),
     artists => tr('sidebar.artists'),
+    mediaServers => tr('mediaserver.title'),
     _ when route >= playlistBase => tr('sidebar.playlist'),
     _ => 'Aqloss',
   };

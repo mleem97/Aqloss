@@ -9,11 +9,7 @@ class WindowResizeArea extends StatelessWidget {
   final Widget child;
   final double edgeWidth;
 
-  const WindowResizeArea({
-    super.key,
-    required this.child,
-    this.edgeWidth = 6,
-  });
+  const WindowResizeArea({super.key, required this.child, this.edgeWidth = 6});
 
   @override
   Widget build(BuildContext context) {

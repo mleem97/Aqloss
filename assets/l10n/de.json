@@ -34,7 +34,6 @@
   "sidebar.show": "Aqloss anzeigen",
   "sidebar.quit": "Beenden",
   "sidebar.dismiss": "Ausblenden",
-
   "_library": "",
   "library.search": "Bibliothek durchsuchen",
   "library.tracks": "{count} Titel",
@@ -62,7 +61,6 @@
   "file_open.failed": "Diese Datei konnte nicht geöffnet werden.",
   "library.unknown_artist": "Unbekannter Interpret",
   "library.unknown_album": "Unbekanntes Album",
-
   "_albums": "",
   "albums.search": "Alben durchsuchen",
   "albums.count": "{count} Alben",
@@ -76,7 +74,6 @@
   "albums.title": "TITEL",
   "albums.time": "DAUER",
   "albums.singles": "Singles",
-
   "_artists": "",
   "artists.search": "Interpreten durchsuchen",
   "artists.count": "{count} Interpreten",
@@ -85,7 +82,6 @@
   "artists.most_played": "meistgespielt",
   "artists.empty": "Noch keine Interpreten",
   "artists.empty_hint": "Füge Musikordner in den Einstellungen hinzu.",
-
   "_history": "",
   "history.empty": "Noch keine Wiedergaben",
   "history.empty_hint": "Gehörte Titel erscheinen hier.",
@@ -111,7 +107,6 @@
   "history.oct": "Okt",
   "history.nov": "Nov",
   "history.dec": "Dez",
-
   "_playlists": "",
   "playlists.new": "Neue Playlist",
   "playlists.new_shortcut": "Neue Playlist (Strg+N)",
@@ -134,7 +129,6 @@
   "playlists.import": "Playlist importieren (.aqp)",
   "playlists.imported": "„{name}“ importiert",
   "playlists.import_failed": "Import fehlgeschlagen: {error}",
-
   "_search": "",
   "search.open": "Suche öffnen",
   "search.tracks": "TITEL",
@@ -142,7 +136,6 @@
   "search.artists": "INTERPRETEN",
   "search.empty": "Keine Ergebnisse",
   "search.empty_query": "Keine Ergebnisse für „{query}“",
-
   "_queue": "",
   "queue.search": "Warteschlange durchsuchen",
   "queue.no_matches": "Keine Treffer",
@@ -155,7 +148,6 @@
   "queue.added_tracks": "{count} Titel zur Warteschlange hinzugefügt",
   "queue.added_playlist": "Zu „{name}“ hinzugefügt",
   "queue.added_playlist_count": "{count} Titel zu „{name}“ hinzugefügt",
-
   "_player": "",
   "player.nothing": "Nichts wird abgespielt",
   "player.not_playing": "Keine Wiedergabe",
@@ -187,7 +179,6 @@
   "player.failed": "Wiedergabe fehlgeschlagen",
   "player.copy": "Aktuellen Titel kopieren",
   "player.copied": "In die Zwischenablage kopiert",
-
   "_track": "",
   "track.info": "Titelinformationen",
   "track.show_album": "Album anzeigen",
@@ -208,7 +199,6 @@
   "track.path": "Pfad",
   "track.path_copied": "Pfad kopiert",
   "track.copy_path": "Pfad kopieren",
-
   "_lyrics": "",
   "lyrics.title": "Liedtext",
   "lyrics.hide": "Liedtext ausblenden",
@@ -218,7 +208,6 @@
   "lyrics.embedded": "Eingebettet",
   "lyrics.lrc": ".lrc-Datei",
   "lyrics.txt": ".txt-Datei",
-
   "_sleep": "",
   "sleep.title": "Einschlaftimer",
   "sleep.15": "15 Minuten",
@@ -229,12 +218,10 @@
   "sleep.end_label": "Schlafen · Ende des Titels",
   "sleep.time": "Schlafen · {time}",
   "sleep.prefix": "Schlafen · ",
-
   "_ab": "",
   "ab.title": "A-B-Schleife",
   "ab.set": "A-B-Schleife · A gesetzt",
   "ab.on": "A-B-Schleife · an",
-
   "_eq": "",
   "eq.title": "10-Band-Equalizer",
   "eq.subtitle": "Verstärkung pro Frequenz ±12 dB mit Peak-EQ-Filtern.",
@@ -253,7 +240,6 @@
   "eq.name_required": "Name erforderlich",
   "eq.builtin": "Dieser Name ist eine eingebaute Voreinstellung",
   "eq.remove_first": "Entferne zuerst eine gespeicherte Voreinstellung",
-
   "_settings": "",
   "settings.blurb": "Wiedergabe, Bibliothek und Darstellung",
   "settings.preferences": "Aqloss-Einstellungen",
@@ -279,7 +265,6 @@
   "settings.support_sub": "Ko-fi, Trakteer und andere Möglichkeiten zu helfen",
   "settings.about": "Über",
   "settings.about_sub": "Version, Logs und Backup",
-
   "_folders": "",
   "folders.empty": "Noch keine Ordner hinzugefügt",
   "folders.empty_sentence": "Noch keine Ordner hinzugefügt.",
@@ -292,7 +277,6 @@
   "folders.open_failed": "Dieser Ordner konnte nicht geöffnet werden",
   "folders.android_unusable": "Dieser Ordner kann nicht gescannt werden. Wähle einen Ordner im internen Speicher, z. B. Musik.",
   "folders.ios_hint": "Kopiere Titel in Dateien, Auf meinem iPhone, Aqloss. „Ordner hinzufügen“ funktioniert nur für Ordner, die du in Dateien auswählst.",
-
   "_output": "",
   "output.scanning": "Audiogeräte werden gesucht…",
   "output.scan_failed": "Suche fehlgeschlagen: {error}",
@@ -307,7 +291,6 @@
   "output.alsa": "Exklusiv / bit-perfect ist nur bei ALSA-Hardwaregeräten (hw:) verfügbar. PipeWire und andere Mixer-Ausgaben bleiben im Shared-Modus. Der Wechsel in den Exklusivmodus pausiert andere Apps auf der Soundkarte.",
   "output.busy": "Exklusive Ausgabe konnte nicht geöffnet werden. Das Gerät wird von einer anderen App verwendet.",
   "output.switch_failed": "Ausgabegerät konnte nicht gewechselt werden.",
-
   "_playback": "",
   "playback.exclusive": "Der Exklusivmodus ist aktiv. Crossfade, ReplayGain, Stille überspringen und Wiedergabegeschwindigkeit können nicht verwendet werden.",
   "playback.gapless": "Gapless-Wiedergabe",
@@ -330,7 +313,6 @@
   "playback.speed_sub": "Schneller oder langsamer abspielen. Die Tonhöhe folgt der Geschwindigkeit.",
   "playback.stop_after": "Stoppen nach",
   "playback.stop_after_sub": "Stoppt die Wiedergabe automatisch, wenn der aktuelle Titel oder das Album endet.",
-
   "_dsp": "",
   "dsp.exclusive": "Der Exklusivmodus ist aktiv. EQ, Soft-Clip, Stereobreite und Haas-Delay können nicht verwendet werden.",
   "dsp.soft_clip": "Soft-Clip-Limiter",
@@ -339,7 +321,6 @@
   "dsp.width_sub": "M/S-Erweiterung. Unter 1,0 wird die Bühne schmaler; über 1,0 rücken Instrumente weiter auseinander. 1,0 = aus.",
   "dsp.haas": "Haas-Delay",
   "dsp.haas_sub": "Mikro-Verzögerung des rechten Kanals (0–25 ms) für Tiefe und Trennung vorn/hinten.",
-
   "_display": "",
   "display.language": "Sprache",
   "display.english": "Englisch",
@@ -389,11 +370,9 @@
   "display.accent": "Akzentfarbe",
   "display.accent_sub": "Färbt interaktive Elemente. „Automatisch“ wählt aus dem Albumcover.",
   "display.reset": "Alles auf Standard zurücksetzen",
-
   "_shortcuts": "",
   "shortcuts.app": "APP",
   "shortcuts.press": "Eine Taste drücken…",
-
   "_plugins": "",
   "plugins.count": "{count} Plugins installiert",
   "plugins.installing": "Wird installiert…",
@@ -425,7 +404,6 @@
   "plugins.unknown_error": "unbekannter Fehler",
   "plugins.write_failed": "Der Plugin-Ordner ist nicht beschreibbar.",
   "plugins.load_failed": "Das Plugin wurde entpackt, konnte aber nicht geladen werden: {error}.",
-
   "_updates": "",
   "updates.installed": "Installierte Version",
   "updates.unchecked": "Noch nicht geprüft",
@@ -443,7 +421,6 @@
   "updates.nightly": "Nightly-Build",
   "updates.nightly_body": "Dies ist ein rollender Build von main. Funktionen können unfertig sein oder brechen. Für Stabilität ein GitHub- oder Flathub-Release verwenden.",
   "updates.ok": "OK",
-
   "_integrations": "",
   "integrations.none": "Auf dieser Plattform sind keine Integrationen verfügbar.",
   "integrations.discord": "Discord Rich Presence",
@@ -487,7 +464,6 @@
   "integrations.lb_token": "ListenBrainz-Token",
   "integrations.lb_user_token": "Benutzer-Token",
   "integrations.lb_invalid": "Ungültiger Token.",
-
   "_support": "",
   "support.title": "Unterstütze das Projekt",
   "support.body": "Aqloss ist freie Software. Wenn du die Entwicklung unterstützen willst, wähle unten eine Plattform.",
@@ -514,7 +490,6 @@
   "support.engine_value": "Rust · Symphonia",
   "support.backends": "Ausgabe-Backends",
   "support.backends_value": "CPAL · WASAPI",
-
   "_browser": "",
   "browser.cannot_open": "Dieser Ordner kann nicht geöffnet werden",
   "browser.missing": "Ordner existiert nicht",
@@ -522,5 +497,21 @@
   "browser.home": "Persönlicher Ordner",
   "browser.path": "Ordnerpfad",
   "browser.empty": "Keine Unterordner",
-  "browser.use": "Diesen Ordner verwenden"
+  "browser.use": "Diesen Ordner verwenden",
+  "mediaserver.title": "Medienserver",
+  "mediaserver.add": "Server hinzufügen",
+  "mediaserver.kind": "Typ",
+  "mediaserver.url": "Server-URL",
+  "mediaserver.username": "Benutzername",
+  "mediaserver.password": "Passwort oder API-Key",
+  "mediaserver.name": "Name",
+  "mediaserver.unavailable": "{count} Medien nicht verfügbar",
+  "mediaserver.empty": "Noch kein Server hinzugefügt",
+  "mediaserver.empty_hint": "Jellyfin, Emby, Navidrome oder einen anderen Medienserver hinzufügen.",
+  "mediaserver.remove": "Entfernen",
+  "mediaserver.offline": "Server nicht erreichbar",
+  "mediaserver.unauthorized": "Anmeldung fehlgeschlagen",
+  "mediaserver.jellyfin_hint": "Benutzername leer lassen, um einen API-Key zu verwenden.",
+  "display.scheme": "Farbschema",
+  "display.scheme_sub": "Palette für die Oberfläche. Terminal-inspirierte Schemata funktionieren auf jeder Plattform."
 }

@@ -339,6 +339,14 @@ class _SideNavBody extends StatelessWidget {
           collapsed: collapsed,
           onTap: () => onSelect(4),
         ),
+        _NavItem(
+          icon: Icons.dns_outlined,
+          activeIcon: Icons.dns_rounded,
+          label: tr('mediaserver.title'),
+          isActive: route == 6,
+          collapsed: collapsed,
+          onTap: () => onSelect(6),
+        ),
 
         if (!collapsed && library.totalTracks > 0)
           Padding(

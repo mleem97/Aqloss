@@ -4,10 +4,12 @@ What changed in each Aqloss release, written for people who use the app.
 
 ---
 
-## [1.2.5]
+## [1.3.0]
 
 ### Added
 
+- [Frontend] Media server browser: OpenSubsonic and Jellyfin/Emby instances, several servers side by side, with per-instance availability
+- [Frontend] Named colour schemes (Nord, Dracula, Gruvbox, Catppuccin, Tokyo Night, One Dark, Solarized, Monokai, Ubuntu) and the system accent colour on Linux, Windows and macOS
 - [Frontend] Complete German translation
 - [Frontend|Library] Album art is cached in memory, the queue list is not re-filtered on every tick, and starting a track from a huge library no longer stats the whole queue first
 - [Frontend|Library] Rescans reuse metadata for unchanged files and show scan progress

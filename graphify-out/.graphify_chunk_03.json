@@ -1,0 +1,152 @@
+{
+  "nodes": [
+    {
+      "id": "assets_banner_github_banner_artwork",
+      "label": "GitHub Banner",
+      "file_type": "image",
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/banner/github_banner.png",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "assets_preview_playing_now_playing_screen",
+      "label": "Now Playing Screen (Standalone UI)",
+      "file_type": "image",
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/playing.png",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "assets_preview_playing_m3_now_playing_screen",
+      "label": "Now Playing Screen (Material 3 UI)",
+      "file_type": "image",
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/playing-M3.png",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "assets_preview_library_detail_detail_screen",
+      "label": "Library Detail Screen (Standalone UI)",
+      "file_type": "image",
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_detail.png",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "assets_preview_library_detail_m3_detail_screen",
+      "label": "Library Detail Screen (Material 3 UI)",
+      "file_type": "image",
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_detail-M3.png",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "assets_preview_library_grid_grid_screen",
+      "label": "Library Grid Screen (Standalone UI)",
+      "file_type": "image",
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_grid.png",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "assets_preview_library_grid_m3_grid_screen",
+      "label": "Library Grid Screen (Material 3 UI)",
+      "file_type": "image",
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_grid-M3.png",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "assets_preview_playing_now_playing_screen",
+      "target": "assets_preview_playing_m3_now_playing_screen",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/playing.png",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "assets_preview_library_detail_detail_screen",
+      "target": "assets_preview_library_detail_m3_detail_screen",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_detail.png",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "assets_preview_library_grid_grid_screen",
+      "target": "assets_preview_library_grid_m3_grid_screen",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_grid.png",
+      "source_location": null,
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "standalone_ui_preview_set",
+      "label": "Standalone UI Preview Screenshots",
+      "nodes": [
+        "assets_preview_playing_now_playing_screen",
+        "assets_preview_library_detail_detail_screen",
+        "assets_preview_library_grid_grid_screen"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_grid.png"
+    },
+    {
+      "id": "material3_ui_preview_set",
+      "label": "Material 3 UI Preview Screenshots",
+      "nodes": [
+        "assets_preview_playing_m3_now_playing_screen",
+        "assets_preview_library_detail_m3_detail_screen",
+        "assets_preview_library_grid_m3_grid_screen"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_grid-M3.png"
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "coverage": {
+    "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/banner/github_banner.png": 1,
+    "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/playing.png": 1,
+    "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/playing-M3.png": 1,
+    "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_detail.png": 1,
+    "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_detail-M3.png": 1,
+    "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_grid.png": 1,
+    "/mnt/win/Repositories/DesktopApps/AqlossMediaplayer/assets/preview/library_grid-M3.png": 1
+  }
+}

@@ -26,6 +26,7 @@ import 'package:aqloss/providers/settings_provider.dart';
 import 'package:aqloss/providers/window_chrome_provider.dart';
 import 'package:aqloss/services/settings_backup_service.dart';
 import 'package:aqloss/theme/aqloss_tokens.dart';
+import 'package:aqloss/theme/color_schemes.dart';
 import 'package:aqloss/theme/ui_framework.dart';
 import 'package:aqloss/util/notices.dart';
 import 'package:aqloss/util/open_url.dart';
@@ -1485,6 +1486,20 @@ class _DisplayPane extends ConsumerWidget {
               onChanged: (i) => n.setTheme(ThemeMode.values[i]),
             ),
             _Div(),
+            _PickerRow(
+              icon: Icons.palette_outlined,
+              title: tr('display.scheme'),
+              subtitle: tr('display.scheme_sub'),
+              options: [for (final scheme in kAqlossSchemes) scheme.name],
+              selected: () {
+                final index = kAqlossSchemes.indexWhere(
+                  (scheme) => scheme.id == s.themeScheme,
+                );
+                return index < 0 ? 0 : index;
+              }(),
+              onChanged: (i) => n.setThemeScheme(kAqlossSchemes[i].id),
+            ),
+            _Div(),
             _LanguageMenu(language: s.language, onLanguage: n.setLanguage),
             _Div(),
             _PickerRow(
@@ -1694,6 +1709,13 @@ class _AccentColorCard extends ConsumerWidget {
                     label: tr('playback.auto'),
                     selected: s.accentMode == AccentMode.auto,
                     onTap: () => n.setAccentMode(AccentMode.auto),
+                    cs: cs,
+                  ),
+                  const SizedBox(width: 4),
+                  _AccentModeChip(
+                    label: tr('display.system'),
+                    selected: s.accentMode == AccentMode.system,
+                    onTap: () => n.setAccentMode(AccentMode.system),
                     cs: cs,
                   ),
                 ],

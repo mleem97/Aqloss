@@ -33,7 +33,6 @@
   "sidebar.show": "Show Aqloss",
   "sidebar.quit": "Quit",
   "sidebar.dismiss": "Dismiss",
-
   "_library": "",
   "library.search": "Search library",
   "library.tracks": "{count} tracks",
@@ -61,7 +60,6 @@
   "file_open.failed": "Could not open this file.",
   "library.unknown_artist": "Unknown Artist",
   "library.unknown_album": "Unknown Album",
-
   "_albums": "",
   "albums.search": "Search albums",
   "albums.count": "{count} albums",
@@ -75,7 +73,6 @@
   "albums.title": "TITLE",
   "albums.time": "TIME",
   "albums.singles": "Singles",
-
   "_artists": "",
   "artists.search": "Search artists",
   "artists.count": "{count} artists",
@@ -84,7 +81,6 @@
   "artists.most_played": "most played",
   "artists.empty": "No artists yet",
   "artists.empty_hint": "Add music folders in Settings to get started.",
-
   "_history": "",
   "history.empty": "No plays yet",
   "history.empty_hint": "Tracks you listen to will appear here.",
@@ -110,7 +106,6 @@
   "history.oct": "Oct",
   "history.nov": "Nov",
   "history.dec": "Dec",
-
   "_playlists": "",
   "playlists.new": "New playlist",
   "playlists.new_shortcut": "New playlist (Ctrl+N)",
@@ -133,7 +128,6 @@
   "playlists.import": "Import playlist (.aqp)",
   "playlists.imported": "Imported '{name}'",
   "playlists.import_failed": "Import failed: {error}",
-
   "_search": "",
   "search.open": "Open search",
   "search.tracks": "TRACKS",
@@ -141,7 +135,6 @@
   "search.artists": "ARTISTS",
   "search.empty": "No results",
   "search.empty_query": "No results for \"{query}\"",
-
   "_queue": "",
   "queue.search": "Search queue",
   "queue.no_matches": "No matches",
@@ -154,7 +147,6 @@
   "queue.added_tracks": "{count} tracks added to queue",
   "queue.added_playlist": "Added to \"{name}\"",
   "queue.added_playlist_count": "Added {count} tracks to \"{name}\"",
-
   "_player": "",
   "player.nothing": "Nothing playing",
   "player.not_playing": "Not playing",
@@ -186,7 +178,6 @@
   "player.failed": "Playback failed",
   "player.copy": "Copy now playing",
   "player.copied": "Copied to clipboard",
-
   "_track": "",
   "track.info": "Track info",
   "track.show_album": "Show album",
@@ -207,7 +198,6 @@
   "track.path": "Path",
   "track.path_copied": "Path copied",
   "track.copy_path": "Copy path",
-
   "_lyrics": "",
   "lyrics.title": "Lyrics",
   "lyrics.hide": "Hide lyrics",
@@ -217,7 +207,6 @@
   "lyrics.embedded": "Embedded",
   "lyrics.lrc": ".lrc file",
   "lyrics.txt": ".txt file",
-
   "_sleep": "",
   "sleep.title": "Sleep timer",
   "sleep.15": "15 minutes",
@@ -228,12 +217,10 @@
   "sleep.end_label": "Sleep · end of track",
   "sleep.time": "Sleep · {time}",
   "sleep.prefix": "Sleep · ",
-
   "_ab": "",
   "ab.title": "A-B loop",
   "ab.set": "A-B loop · A set",
   "ab.on": "A-B loop · on",
-
   "_eq": "",
   "eq.title": "10-band Equalizer",
   "eq.subtitle": "Per-frequency gain ±12 dB using peaking EQ filters.",
@@ -252,7 +239,6 @@
   "eq.name_required": "Name required",
   "eq.builtin": "That name is a built-in preset",
   "eq.remove_first": "Remove a saved preset first",
-
   "_settings": "",
   "settings.blurb": "Playback, library, and appearance",
   "settings.preferences": "Aqloss preferences",
@@ -278,7 +264,6 @@
   "settings.support_sub": "Ko-fi, Trakteer, and other ways to help",
   "settings.about": "About",
   "settings.about_sub": "Version, logs, and backup",
-
   "_folders": "",
   "folders.empty": "No folders added yet",
   "folders.empty_sentence": "No folders added yet.",
@@ -291,7 +276,6 @@
   "folders.open_failed": "Could not open that folder",
   "folders.android_unusable": "This folder cannot be scanned. Pick a folder on internal storage, such as Music.",
   "folders.ios_hint": "Copy tracks into Files, On My iPhone, Aqloss. Add Folder only works for folders you pick in Files.",
-
   "_output": "",
   "output.scanning": "Scanning audio devices…",
   "output.scan_failed": "Could not scan: {error}",
@@ -306,7 +290,6 @@
   "output.alsa": "Exclusive / bit-perfect is only available on ALSA hardware devices (hw:). PipeWire and other mixer outputs stay in shared mode. Switching to exclusive pauses other apps on the sound card.",
   "output.busy": "Could not open exclusive output. The device is in use by another app.",
   "output.switch_failed": "Could not switch output device.",
-
   "_playback": "",
   "playback.exclusive": "Exclusive mode is on. Crossfade, ReplayGain, skip silence, and playback speed can't be used.",
   "playback.gapless": "Gapless playback",
@@ -329,7 +312,6 @@
   "playback.speed_sub": "Play faster or slower. Pitch follows the speed.",
   "playback.stop_after": "Stop after",
   "playback.stop_after_sub": "Automatically stops playback after the current track or album finishes.",
-
   "_dsp": "",
   "dsp.exclusive": "Exclusive mode is on. EQ, soft-clip, stereo width, and Haas delay can't be used.",
   "dsp.soft_clip": "Soft-clip limiter",
@@ -338,7 +320,6 @@
   "dsp.width_sub": "M/S expansion. Below 1.0 narrows the image; above 1.0 pushes instruments further apart. 1.0 = off.",
   "dsp.haas": "Haas Delay",
   "dsp.haas_sub": "Micro-delay on the right channel (0–25 ms) to create depth and front-back separation.",
-
   "_display": "",
   "display.language": "Language",
   "display.english": "English",
@@ -388,11 +369,9 @@
   "display.accent": "Accent colour",
   "display.accent_sub": "Tints interactive elements. Auto picks from album art.",
   "display.reset": "Reset all to defaults",
-
   "_shortcuts": "",
   "shortcuts.app": "APP",
   "shortcuts.press": "Press a key…",
-
   "_plugins": "",
   "plugins.count": "{count} plugins installed",
   "plugins.installing": "Installing…",
@@ -424,7 +403,6 @@
   "plugins.unknown_error": "unknown error",
   "plugins.write_failed": "Unable to write to the plugins folder.",
   "plugins.load_failed": "The plugin was extracted but could not be loaded: {error}.",
-
   "_updates": "",
   "updates.installed": "Installed version",
   "updates.unchecked": "Not checked yet",
@@ -442,7 +420,6 @@
   "updates.nightly": "Nightly build",
   "updates.nightly_body": "This is a rolling build from main. Features may be unfinished or break. Use a GitHub or Flathub release if you want something stable.",
   "updates.ok": "OK",
-
   "_integrations": "",
   "integrations.none": "No integrations available on this platform.",
   "integrations.discord": "Discord Rich Presence",
@@ -486,7 +463,6 @@
   "integrations.lb_token": "ListenBrainz token",
   "integrations.lb_user_token": "User token",
   "integrations.lb_invalid": "Invalid token.",
-
   "_support": "",
   "support.title": "Support the project",
   "support.body": "Aqloss is free software. If you want to help keep development going, pick a platform below.",
@@ -513,7 +489,6 @@
   "support.engine_value": "Rust · Symphonia",
   "support.backends": "Output backends",
   "support.backends_value": "CPAL · WASAPI",
-
   "_browser": "",
   "browser.cannot_open": "Cannot open this folder",
   "browser.missing": "Folder does not exist",
@@ -521,5 +496,21 @@
   "browser.home": "Home",
   "browser.path": "Folder path",
   "browser.empty": "No subfolders",
-  "browser.use": "Use this folder"
+  "browser.use": "Use this folder",
+  "mediaserver.title": "Media servers",
+  "mediaserver.add": "Add server",
+  "mediaserver.kind": "Type",
+  "mediaserver.url": "Server URL",
+  "mediaserver.username": "Username",
+  "mediaserver.password": "Password or API key",
+  "mediaserver.name": "Name",
+  "mediaserver.unavailable": "{count} media unavailable",
+  "mediaserver.empty": "No server added yet",
+  "mediaserver.empty_hint": "Add Jellyfin, Emby, Navidrome, or another media server.",
+  "mediaserver.remove": "Remove",
+  "mediaserver.offline": "Server unreachable",
+  "mediaserver.unauthorized": "Sign-in failed",
+  "mediaserver.jellyfin_hint": "Leave the username empty to use an API key.",
+  "display.scheme": "Color scheme",
+  "display.scheme_sub": "Palette for the interface. Terminal-inspired schemes work on every platform."
 }

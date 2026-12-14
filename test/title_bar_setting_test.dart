@@ -14,10 +14,7 @@ void main() {
       showInAppTitleBar(linux: true, chrome: WindowChrome.native),
       isFalse,
     );
-    expect(
-      showInAppTitleBar(linux: true, chrome: WindowChrome.custom),
-      isTrue,
-    );
+    expect(showInAppTitleBar(linux: true, chrome: WindowChrome.custom), isTrue);
   });
 
   test('the old title bar switch migrates to a chrome mode', () async {
