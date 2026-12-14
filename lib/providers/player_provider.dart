@@ -384,7 +384,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   /// Checking 40k+ files synchronously froze the UI when playing from a big
   /// library, so large lists are checked in an isolate.
   Future<bool Function(String)> _existenceChecker(List<Track> tracks) async {
-    if (tracks.length <= 500) return (p) => File(p).existsSync();
+    if (tracks.length <= 500) return mediaPathExists;
     final existing = (await compute(existingPathsOnDisk, [
       for (final t in tracks) t.path,
     ])).toSet();
@@ -407,7 +407,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
       final end = math.min(idx + _kVerifyWindow, queue.length);
       var start = -1;
       for (var i = idx; i < end; i++) {
-        if (File(queue[i].path).existsSync()) {
+        if (mediaPathExists(queue[i].path)) {
           start = i;
           break;
         }
@@ -483,7 +483,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
     );
     try {
       if (stopFirst) await AudioService.stop();
-      if (!File(track.path).existsSync()) {
+      if (!mediaPathExists(track.path)) {
         if (mounted) state = state.copyWith(status: PlayerStatus.error);
         return;
       }
@@ -772,7 +772,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   void addAllToQueueNext(List<Track> tracks) {
-    final playable = keepExistingTracks(tracks, (p) => File(p).existsSync());
+    final playable = keepExistingTracks(tracks, mediaPathExists);
     if (playable.isEmpty) return;
     final q = List<Track>.from(state.queue);
     var insertAt = (state.queueIndex + 1).clamp(0, q.length);
@@ -784,7 +784,7 @@ class PlayerNotifier extends StateNotifier<PlayerState> {
   }
 
   void addAllToQueueLast(List<Track> tracks) {
-    final playable = keepExistingTracks(tracks, (p) => File(p).existsSync());
+    final playable = keepExistingTracks(tracks, mediaPathExists);
     if (playable.isEmpty) return;
     state = state.copyWith(queue: [...state.queue, ...playable]);
   }

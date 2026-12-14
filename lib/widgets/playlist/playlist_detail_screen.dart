@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:aqloss/models/playlist.dart';
 import 'package:aqloss/models/track.dart';
@@ -66,7 +65,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
   Set<String> _missingFor(List<Track> tracks) {
     if (identical(tracks, _missingSource)) return _missing;
     _missingSource = tracks;
-    _missing = missingTrackPaths(tracks, (p) => File(p).existsSync());
+    _missing = missingTrackPaths(tracks, mediaPathExists);
     return _missing;
   }
 

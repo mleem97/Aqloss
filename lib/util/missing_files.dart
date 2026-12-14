@@ -12,6 +12,13 @@ List<Track> keepExistingTracks(
   ];
 }
 
+/// Remote tracks (media server streams) have no local file to check.
+bool isRemoteMediaPath(String path) =>
+    path.startsWith('http://') || path.startsWith('https://');
+
+bool mediaPathExists(String path) =>
+    isRemoteMediaPath(path) || File(path).existsSync();
+
 Set<String> missingTrackPaths(
   List<Track> tracks,
   bool Function(String path) exists,
@@ -56,6 +63,6 @@ Set<String> missingTrackPaths(
 List<String> existingPathsOnDisk(List<String> paths) {
   return [
     for (final p in paths)
-      if (File(p).existsSync()) p,
+      if (mediaPathExists(p)) p,
   ];
 }

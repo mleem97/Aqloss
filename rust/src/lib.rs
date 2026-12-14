@@ -6,6 +6,7 @@ pub mod decoder;
 pub mod discord_rpc;
 pub mod eq;
 mod frb_generated;
+pub mod http_source;
 pub mod logger;
 pub mod metadata;
 pub mod output;

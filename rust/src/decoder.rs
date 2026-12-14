@@ -11,7 +11,7 @@ use symphonia::core::{
     },
     errors::Error as SymphError,
     formats::{probe::Hint, FormatOptions, FormatReader, SeekMode, SeekTo, TrackType},
-    io::MediaSourceStream,
+    io::{MediaSource, MediaSourceStream},
     meta::MetadataOptions,
     units::Time,
 };
@@ -45,11 +45,17 @@ pub struct Decoder {
 
 impl Decoder {
     pub fn open(path: &str, gapless: bool) -> Result<Self> {
-        let file = File::open(path)?;
-        let mss = MediaSourceStream::new(Box::new(file), Default::default());
+        let remote = path.starts_with("http://") || path.starts_with("https://");
+        let source: Box<dyn MediaSource> = if remote {
+            Box::new(crate::http_source::HttpSource::open(path)?)
+        } else {
+            Box::new(File::open(path)?)
+        };
+        let mss = MediaSourceStream::new(source, Default::default());
 
         let mut hint = Hint::new();
-        if let Some(ext) = std::path::Path::new(path)
+        let hint_path = path.split(['?', '#']).next().unwrap_or(path);
+        if let Some(ext) = std::path::Path::new(hint_path)
             .extension()
             .and_then(|e| e.to_str())
         {
