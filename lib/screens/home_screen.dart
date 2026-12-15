@@ -451,12 +451,12 @@ class _MobileShellState extends ConsumerState<_MobileShell> {
           Expanded(child: widget.screen),
           if (showMini)
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
               child: Material(
                 elevation: 5,
                 shadowColor: Colors.black.withValues(alpha: 0.3),
                 color: isM3 ? cs.surfaceContainerHigh : aq.surfaceVariant,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(18),
                 clipBehavior: Clip.antiAlias,
                 child: MiniPlayerBar(onTap: () => widget.onRouteChanged(0)),
               ),

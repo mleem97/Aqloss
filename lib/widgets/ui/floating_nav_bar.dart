@@ -32,35 +32,39 @@ class FloatingNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
     final isM3 = context.isMaterial3Ui;
     final cs = Theme.of(context).colorScheme;
     final aq = context.aq;
 
+    // SafeArea applies the system bar inset exactly once, also when the
+    // surrounding scaffold already handles part of it.
     if (isM3) {
-      return Padding(
-        padding: EdgeInsets.fromLTRB(12, 0, 12, 8 + bottom),
-        child: m3eScope(
-          context,
-          M3ENavigationBar(
-            destinations: [
-              for (final d in _destinations)
-                M3ENavigationBarDestination(
-                  icon: Icon(d.$1),
-                  selectedIcon: Icon(d.$2),
-                  label: tr(d.$3),
-                ),
-            ],
-            selectedIndex: selectedIndex,
-            onDestinationSelected: onSelected,
-            labelBehavior: M3ENavBarLabelBehavior.alwaysHide,
-            size: M3ENavBarSize.small,
-            density: M3ENavBarDensity.compact,
-            shapeFamily: M3ENavBarShapeFamily.round,
-            indicatorStyle: M3ENavBarIndicatorStyle.pill,
-            backgroundColor: cs.surfaceContainerHigh,
-            elevation: 3,
-            safeArea: false,
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          child: m3eScope(
+            context,
+            M3ENavigationBar(
+              destinations: [
+                for (final d in _destinations)
+                  M3ENavigationBarDestination(
+                    icon: Icon(d.$1),
+                    selectedIcon: Icon(d.$2),
+                    label: tr(d.$3),
+                  ),
+              ],
+              selectedIndex: selectedIndex,
+              onDestinationSelected: onSelected,
+              labelBehavior: M3ENavBarLabelBehavior.alwaysHide,
+              size: M3ENavBarSize.small,
+              density: M3ENavBarDensity.compact,
+              shapeFamily: M3ENavBarShapeFamily.round,
+              indicatorStyle: M3ENavBarIndicatorStyle.pill,
+              backgroundColor: cs.surfaceContainerHigh,
+              elevation: 3,
+              safeArea: false,
+            ),
           ),
         ),
       );
@@ -72,44 +76,47 @@ class FloatingNavBar extends StatelessWidget {
     final selected = aq.onSurface;
     final unselected = aq.onSurface.withValues(alpha: 0.32);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(14, 0, 14, 10 + bottom),
-      child: Material(
-        elevation: 6,
-        shadowColor: shadow,
-        color: bg,
-        surfaceTintColor: Colors.transparent,
-        borderRadius: BorderRadius.circular(22),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: NavigationBarTheme(
-            data: NavigationBarThemeData(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              height: 58,
-              indicatorColor: indicator,
-              labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-              iconTheme: WidgetStateProperty.resolveWith((states) {
-                return IconThemeData(
-                  size: 22,
-                  color: states.contains(WidgetState.selected)
-                      ? selected
-                      : unselected,
-                );
-              }),
-            ),
-            child: NavigationBar(
-              selectedIndex: selectedIndex,
-              onDestinationSelected: onSelected,
-              destinations: [
-                for (final d in _destinations)
-                  NavigationDestination(
-                    icon: Icon(d.$1),
-                    selectedIcon: Icon(d.$2),
-                    label: tr(d.$3),
-                    tooltip: tr(d.$3),
-                  ),
-              ],
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+        child: Material(
+          elevation: 6,
+          shadowColor: shadow,
+          color: bg,
+          surfaceTintColor: Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: NavigationBarTheme(
+              data: NavigationBarThemeData(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                height: 58,
+                indicatorColor: indicator,
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+                iconTheme: WidgetStateProperty.resolveWith((states) {
+                  return IconThemeData(
+                    size: 22,
+                    color: states.contains(WidgetState.selected)
+                        ? selected
+                        : unselected,
+                  );
+                }),
+              ),
+              child: NavigationBar(
+                selectedIndex: selectedIndex,
+                onDestinationSelected: onSelected,
+                destinations: [
+                  for (final d in _destinations)
+                    NavigationDestination(
+                      icon: Icon(d.$1),
+                      selectedIcon: Icon(d.$2),
+                      label: tr(d.$3),
+                      tooltip: tr(d.$3),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
